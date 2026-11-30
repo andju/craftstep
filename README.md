@@ -1,7 +1,7 @@
 # craftstep
-Reusable Claude Code skills for individual steps of the software development
-lifecycle - design, implementation and review - each one on-demand expertise
-you invoke when you hit that step, not a one-size-fits-all agent.
+Claude Code plugin with single-step skills for design, implementation, and
+review. Run each one when you reach that step; it writes its output to disk and
+hands control back.
 
 | Step | Run | Leaves on disk |
 |---|---|---|
@@ -13,6 +13,7 @@ you invoke when you hit that step, not a one-size-fits-all agent.
 | Review the result — either, both or neither | `/craftstep:review-code <scope>`<br>`/craftstep:review-tests <scope>` | a checklist of findings |
 | Fix the findings, one per run | `/craftstep:fix [finding]` | the fix, ticked off in the checklist |
 | Close the feature out | `/craftstep:wrap-up` | deferred work in the backlog; commit message |
+| Park a feature for later | `/craftstep:backlog add <feature>` | an entry in the backlog |
 | A bug — find the cause first | `/craftstep:diagnose <symptom>` | a finding for `/craftstep:fix` |
 | An open question blocks a decision | `/craftstep:spike <question>` | a spike report |
 
@@ -85,7 +86,7 @@ The skills write their working files into `.craftstep/` at the repo root:
 |---|---|---|
 | `spec.md` | `/craftstep:plan` | one feature — until wrap-up |
 | `spec.log.md` | `/craftstep:implement` | goes wherever the spec goes |
-| `backlog.md` | `/craftstep:wrap-up` | across features — until it's empty |
+| `backlog.md` | `/craftstep:wrap-up`, `/craftstep:backlog` | across features — until it's empty |
 | `code-findings.md`, `test-findings.md` | the reviews | until the findings are worked off |
 | `bug-findings.md` | `/craftstep:diagnose` | until the bugs are fixed |
 | `spike-<slug>.md` | `/craftstep:spike` | until the design or spec it fed is written |
@@ -319,6 +320,39 @@ instead to pick that one. The entry stands in for the feature description, so
 what it records as settled isn't asked again. From there the
 [feature tier](#feature) runs unchanged, starting at [Plan](#plan).
 
+#### Add, move or drop entries
+
+Not everything in the backlog has to come from a wrap-up. Park a whole feature
+there by hand:
+
+```
+/craftstep:backlog add Export invoices as PDF
+```
+
+A short interview records what it covers, what you've already settled, why
+it's wanted and what it depends on — no spec, and no guesses: anything
+unsettled goes in as an open point for the planning interview. It isn't split
+either; an entry can be bigger than one spec, and `/craftstep:plan` settles the
+size when it gets there, sending the slices it cuts back through wrap-up.
+
+The order of the file is the priority. Entries from wrap-up are marked
+`From: <feature>`, hand-added ones `From: added directly`, and by default
+unfinished work comes first: new hand-added entries go below wrap-up's, and
+wrap-up puts its slices above the hand-added ones. That's a default, not a
+rule — `/craftstep:backlog move <title>` puts any entry anywhere, warning when
+that's above something it depends on, and `/craftstep:backlog drop <title>`
+removes one once you confirm.
+
+<details>
+  <summary>Recommended model: Sonnet</summary>
+
+  What it needs from a model: restraint, not depth.
+
+  The interview has to write down what you said and leave the gaps open rather
+  than fill them with a plausible guess — and stop short of planning. Moving
+  and dropping entries are mechanical.
+</details>
+
 ### Bug — find the cause first
 
 Something is broken and you don't know why. A fix written before the cause is
@@ -460,7 +494,8 @@ After wrap-up: move to `docs/specs/archive/`
 `docs/backlog.md`
 
 <!-- A single file: work agreed but not yet specified. Written by
-     `/craftstep:wrap-up`, read by `/craftstep:plan next`.
+     `/craftstep:wrap-up` and `/craftstep:backlog`, read by
+     `/craftstep:plan next`.
      Defaults to `.craftstep/backlog.md` when unset. -->
 
 ## decisions

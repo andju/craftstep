@@ -63,8 +63,14 @@ new entry replaces it.
 
 **Never read the backlog whole.** Its entries are `## ` headings: grep `^## ` for the titles, and
 use a ranged read only for an entry you have to change. An entry with the same title as one you are
-adding is updated, not duplicated. New entries go where their dependencies put them: after what they
-depend on, otherwise at the end. Create the file, with its two header lines, if it isn't there.
+adding is updated, not duplicated. Place a new entry by the first rule that applies:
+
+1. After the entries it depends on.
+2. Before the first entry whose **From:** is `added directly` (grep `^- \*\*From:\*\*` alongside the
+   titles).
+3. At the end.
+
+Create the file, with its two header lines, if it isn't there.
 
 ````markdown
 # Backlog

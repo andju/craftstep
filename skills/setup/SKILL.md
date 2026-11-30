@@ -53,8 +53,8 @@ find no evidence, the proposal is the documented default (`plans`, `backlog`, `d
   the spec once the feature is closed out: `delete`, `leave`, or `move to <folder>`. Propose
   `move to <folder>` only where the repo already keeps finished specs in one; otherwise the
   default, `delete`, stands and the line is omitted.
-- **backlog** — the single file deferred work is parked in: written by `/craftstep:wrap-up`, read
-  by `/craftstep:plan`. Look for an existing `BACKLOG.md` at the root. Default
+- **backlog** — the single file deferred work is parked in: written by `/craftstep:wrap-up` and
+  `/craftstep:backlog`, read by `/craftstep:plan`. Look for an existing `BACKLOG.md` at the root. Default
   `.craftstep/backlog.md`.
 - **decisions** — where design and decision records live. Glob for `adr`, `decisions`,
   `rfc`, `docs/architecture`. Default `docs/architecture/decisions/`.
