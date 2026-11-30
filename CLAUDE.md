@@ -28,4 +28,4 @@ Rules that apply to every skill:
   a run turns up a fact worth recording, propose the addition at the end for
   the user to apply.
 - **Need a fact the schema doesn't cover?** Propose a schema addition — and
-  update the schema in `README.md` — rather than inventing a private key.
+  update the schema in `docs/configuration.md` — rather than inventing a private key.
