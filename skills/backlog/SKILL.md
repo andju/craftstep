@@ -49,8 +49,9 @@ ask which I meant.
 **Interview, briefly.** Just enough that the entry stands alone for `/craftstep:plan`, which will
 start from it with nothing else: what it covers, the requirements I have already settled, why it's
 wanted, what it depends on — an existing entry's title, or something in the code — and a decision
-record, if one exists. One round, two at most; ask open questions as plain text and genuine
-either/ors with AskUserQuestion.
+record, if one exists. With no record, ask whether the approach is clear, or still has to be chosen
+between genuinely different options — a design pass before any planning. One round, two at most; ask
+open questions as plain text and genuine either/ors with AskUserQuestion.
 
 **Write down what I said; don't fill the gaps.** Anything I haven't settled goes into the entry as
 an open point for the planning interview, never as a guess. Don't write a spec: no approach, no work
@@ -73,6 +74,10 @@ AskUserQuestion where the new entry goes: **at the end** (recommended), or **bef
 `wrap-up` entry only if I ask for that. Where the spot I chose is above an entry it depends on, warn
 me once, but place it where I said.
 
+**Decision record** is the record's path, relative to the repo root, when one exists; `needed` only when I said the approach
+still has to be designed — never on your own reading of the feature; otherwise `none`.
+`/craftstep:design-solution` replaces `needed` with the path of the record it writes.
+
 Create the file, with its two header lines, if it isn't there. The entry:
 
 ````markdown
@@ -84,7 +89,7 @@ Work agreed but not yet specified, in the order it should be built. `/craftstep:
 
 - **From:** added directly · <YYYY-MM-DD>
 - **Depends on:** <what has to exist first> | nothing
-- **Decision record:** <path> | none
+- **Decision record:** <repo-relative path> | needed | none
 
 What the feature covers, the requirements already settled, and why it's wanted. Then any open
 points, each one a question the planning interview has to answer.
@@ -113,4 +118,5 @@ mine to change.
 Under 100 words: the backlog path; the entry added, moved or dropped, by title, and where it now
 sits; any dependency warning from step 2; for **add**, the open points recorded. Then the next step,
 if the backlog isn't empty: `/craftstep:plan next`, or `/craftstep:plan <title>` for the one I just
-added, in a fresh session.
+added — `/craftstep:design-solution <title>` instead when its decision record is `needed` — in a
+fresh session.

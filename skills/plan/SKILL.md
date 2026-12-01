@@ -72,6 +72,12 @@ first entry whose **Depends on** is met. Nothing there — say so and stop.
 - It was written against the code as it was then: check what it assumes against the code as it is
   now before relying on it.
 - Read the decision record it names, and treat it as above.
+- **Decision record: `needed`** — the approach is still to be designed, and that comes first. Say
+  so before anything else, then ask me with AskUserQuestion, the entry's title in the question
+  itself: **stop** — so I can run `/craftstep:design-solution <title>`, which writes the record and
+  puts its path in the entry — or **plan anyway**. `next` stops at such an entry too; it never
+  skips to the one after. If I plan anyway, the approach is settled in the interview like any
+  other open point.
 - Leave the backlog file alone. Name the entry under **Feature** as `Backlog entry: <title>`;
   `/craftstep:wrap-up` removes it once the feature is done.
 

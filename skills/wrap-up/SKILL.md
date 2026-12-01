@@ -81,11 +81,15 @@ Work agreed but not yet specified, in the order it should be built. `/craftstep:
 
 - **From:** <the feature it was cut from> · <date>
 - **Depends on:** <what has to exist first> | nothing
-- **Decision record:** <path> | none
+- **Decision record:** <repo-relative path> | needed | none
 
 What the slice covers, the requirements already settled, and why it was deferred — complete enough
 that `/craftstep:plan` can start from this entry alone, because the spec it came from will be gone.
 ````
+
+**Decision record** is the path, relative to the repo root, of the record the spec cites for that
+slice; `needed` only where the spec
+says the slice's approach still has to be designed; otherwise `none`.
 
 Carry each slice across as the spec states it; don't re-scope, merge or improve one. A slice too
 thin to plan from is completed from the rest of the spec — its **Feature**, **Approach** and

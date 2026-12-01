@@ -1,8 +1,8 @@
 ---
 name: design-solution
-description: Design a solution before anything gets planned — interview me, weigh genuinely different options against criteria we agree, then recommend one and write the decision record; or revise a proposed record once a spike has tested what it rests on. Never writes a spec or code.
-argument-hint: "the problem this run settles, or a proposed record to revise; blank asks"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Write, AskUserQuestion, Agent(Explore)
+description: Design a solution before anything gets planned — interview me, weigh genuinely different options against criteria we agree, then recommend one and write the decision record; or revise a proposed record once a spike has tested what it rests on. Started from a backlog entry, links the record into it. Never writes a spec or code.
+argument-hint: "the problem this run settles, a backlog entry's title, or a proposed record to revise; blank asks"
+allowed-tools: Read, Grep, Glob, Bash(git:*), Write, Edit, AskUserQuestion, Agent(Explore)
 disable-model-invocation: true
 ---
 
@@ -15,7 +15,8 @@ contaminates the criteria that are supposed to judge it.
 **Steps 1–4 each end with a checkpoint.** Don't start the next step until I've answered it. If
 I tell you to skip ahead, do — and say in one line what that costs.
 
-**This skill only writes the record under `decisions`.** It never touches other files,
+**This skill only writes the record under `decisions`** — and, when the run started from a backlog
+entry, that entry's **Decision record** line. It never touches other files, other backlog entries,
 `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording, propose it once
 you are done and let me apply it.
 
@@ -25,7 +26,7 @@ The facts below drive this skill. Resolve each one independently, taking the fir
 settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it isn't.
-2. **`.claude/project.md`**, sections `decisions`, `docs`, `tests`, `reuse`. A missing file,
+2. **`.claude/project.md`**, sections `decisions`, `backlog`, `docs`, `tests`, `reuse`. A missing file,
    a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing docs and test layout.
 
@@ -33,6 +34,8 @@ What each fact does here, and how to infer it from the repo:
 
 - **decisions** — where records are read from and the new one is written. Infer from an existing
   record convention wherever it sits; default to `docs/architecture/decisions/`.
+- **backlog** — the file a backlog entry I name is read from, and its **Decision record** line
+  written back to. Default to `.craftstep/backlog.md`.
 - **docs** — which docs are user-facing: what the system promises its users constrains every
   option. Infer from the docs directory; if none is, treat this as a project with no user docs.
 - **tests** — the tiers that exist and what they cover. Infer by globbing test locations and
@@ -60,6 +63,19 @@ and any spike report I named alongside it. Never go looking for either. Then go 
     *inconclusive* spike tested nothing: say so and ask whether to spike again or decide without it.
   - Then redo step 4 for the options the evidence moves, leaving the others as recorded, and
     steps 5 and 6 in full.
+
+## A backlog entry I point you at
+
+If $ARGUMENTS matches the title of an entry in the `backlog` file — check with one grep on `^## `
+— read that one entry by ranged read, from its `## ` line to the line before the next one; never
+read the backlog whole. Remember its title: step 6 writes back to it.
+
+- **Its Decision record already names a path** — the design is done. Say so and stop: point me at
+  `/craftstep:plan <title>`, or at `/craftstep:design-solution <record path>` while that record is
+  `proposed`.
+- **Otherwise the entry is the problem statement.** What it records as settled is a constraint, not
+  a question; its open points are where the step 2 interview starts. It was written against the
+  code as it was then: step 1 still runs in full.
 
 ## Step 1 — Research before you ask me anything
 
@@ -211,6 +227,19 @@ The record carries no open questions, no TODOs and no two options left side by s
 undecided sends you back to the step that decides it. An untested assumption is none of those: the
 decision is taken, and the record says what it rests on.
 
-Summarize the record here and wait for my review. For a `proposed` record, end with the two
-commands that finish it: `/craftstep:spike <record path>`, then `/craftstep:design-solution
-<record path> <report path>` in a fresh session.
+**Started from a backlog entry:** once the record is written, set that entry's line to
+`- **Decision record:** <record path>`, the path relative to the repo root — that line only, found by grepping for the entry's title
+again, since the file may have changed during the run. Touch nothing else in the entry or the file.
+The entry gone or renamed — say so, and leave the backlog alone. A revision pass keeps the path, so
+there is nothing to write back.
+
+Summarize the record here and wait for my review. Close the summary with the next step for me to
+run, each command in a fresh session of its own:
+
+- **`proposed`** — the record is finished by evidence on its assumption. Where only running code
+  can settle it, that is `/craftstep:spike <record path>`, then `/craftstep:design-solution <record
+  path> <report path>`. Where something else can — a sign-off, a vendor's answer — name that
+  check, then `/craftstep:design-solution <record path>` for once I've added its result to the
+  record.
+- **`accepted`** — `/craftstep:plan <title>` when the run started from a backlog entry, so the spec
+  is tied to the entry; `/craftstep:plan <record path>` otherwise.

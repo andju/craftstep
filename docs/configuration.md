@@ -48,7 +48,8 @@ After wrap-up: move to `docs/specs/archive/`
 
 <!-- A single file: work agreed but not yet specified. Written by
      `/craftstep:wrap-up` and `/craftstep:backlog`, read by
-     `/craftstep:plan next`.
+     `/craftstep:plan next`. `/craftstep:design-solution` started from an
+     entry writes the record's path into that entry.
      Defaults to `.craftstep/backlog.md` when unset. -->
 
 ## decisions

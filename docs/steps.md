@@ -15,9 +15,11 @@ recommendation dates, the first part still tells you what to pick.
 - [Fix](#fix)
 - [Wrap up](#wrap-up)
 - [Backlog](#backlog)
+  - [Add, move or drop entries](#add-move-or-drop-entries)
 - [Diagnose](#diagnose)
 - [Design solution](#design-solution)
 - [Spike](#spike)
+  - [Finishing a proposed design](#finishing-a-proposed-design)
 
 ## Setup
 
@@ -198,6 +200,18 @@ instead to pick that one. The entry stands in for the feature description, so
 what it records as settled isn't asked again. From there the feature path runs
 unchanged, starting at [Plan](#plan).
 
+An entry whose approach is still open carries `Decision record: needed`. When
+Plan reaches such an entry, it stops and points you to
+[Design solution](#design-solution) first. Run that, then come back:
+
+```
+/craftstep:design-solution Export invoices as PDF
+```
+
+The entry becomes the problem statement, and once the record is written its
+path replaces `needed` in the entry — so the next `plan next` picks it up with
+the decision already made.
+
 ### Add, move or drop entries
 
 Not everything in the backlog has to come from a wrap-up. Park a whole feature
@@ -208,7 +222,8 @@ there by hand:
 ```
 
 A short interview records what it covers, what you've already settled, why
-it's wanted and what it depends on — no spec, and no guesses: anything
+it's wanted, what it depends on and whether its approach still needs designing
+— no spec, and no guesses: anything
 unsettled goes in as an open point for the planning interview. It isn't split
 either; an entry can be bigger than one spec, and `/craftstep:plan` settles the
 size when it gets there, sending the slices it cuts back through wrap-up.
@@ -262,6 +277,10 @@ It interviews you, agrees the criteria *before* weighing anything, puts
 genuinely different options against them, and recommends one — writing a
 decision record under `decisions`. Run `/craftstep:plan` (in a fresh session)
 next, and use the record as input. From there the feature path runs unchanged.
+
+Give it a backlog entry's title instead of a problem, and the entry is the
+problem statement; the record's path is written back into the entry, so
+`/craftstep:plan <title>` finds it there.
 
 A design can take a second round the same way a spec can — see
 [Spike](#spike).
