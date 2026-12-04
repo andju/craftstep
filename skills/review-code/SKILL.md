@@ -2,7 +2,7 @@
 name: review-code
 description: Review a scope I name — uncommitted changes, a folder, a branch — and write the findings as one checklist document into `.craftstep/`, for /craftstep:fix to work through. Never fixes what it finds and excludes tests.
 argument-hint: "what to review — e.g. uncommitted changes, src/api, since main; blank asks"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Write, Edit, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -15,6 +15,10 @@ finding at a time by `/craftstep:fix`, in a later session that has no memory of 
 **This skill writes one file: `.craftstep/code-findings.md`.** It never touches other files,
 `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording,
 propose it once you are done and let me apply it.
+
+## The findings format
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
 
 ## Step 0 — Load this project's conventions
 
@@ -125,64 +129,20 @@ checklist, and saying so is the correct outcome — never pad it.
 
 ## Step 3 — Write the findings document
 
-Write `.craftstep/code-findings.md`. Number the findings `NNN`, three digits zero-padded, in
-the order fixes should be applied.
+Write `.craftstep/code-findings.md` in the format above. A long document goes in parts: Write the
+header and checklist first, then append the findings in order with Edit.
 
-One finding is one fix. Merge findings that share a root cause, repeat one mechanical change across
-sites, or would leave the code inconsistent if fixed apart. **Two findings must never point
-opposite ways on the same lines** — merge them, or state the dependency in `Apply`.
+What is this review's own:
 
-**Write what only this review knows, and stop there.** The fixer confirms each finding against the
-code and decides the edit itself, against the code as it is by then — earlier fixes will have moved
-it. What it can't get from the code is what this pass saw across the whole set: every site, how
-findings depend on each other, which way a fix should go and what it must stay consistent with. The
-edit, what it mustn't touch and the commands that prove it are the fixer's; don't write them.
-
-**The fixer reads one section, never the whole document.** Each finding stands alone: no section
-leans on another, or on the systemic patterns, except by number. The checklist is the fixer's to
-tick off — leave every box empty.
-
-A long document goes in parts: Write the header and checklist first, then append the findings in
-order with Edit.
-
-````markdown
-# Code review — <scope> · <commit, or working tree> · <date>
-
-Scope; exclusions and why; counts by severity and by category.
-
-## Checklist
-
-- [ ] **001** · <severity> · <category> — <title>
-- [ ] **002** · <severity> · <category> · low confidence — <title>
-
-## Systemic patterns
-
-The three to five patterns worth fixing at the root rather than per instance. One that is itself
-actionable is a finding of its own, named here by number.
-
-## Findings
-
-### 001 — <title>
-
-- **Category:** correctness | performance | security | maintainability | architecture | documentation
-- **Severity:** critical | high | medium | low
-- **Confidence:** high | medium | low
-- **Sites:** `path:line`, `path:line-range`
-- **Apply:** independent | after NNN | together with NNN
-
-**What's wrong.** The behaviour today, quoted from the code, for someone who has never opened this
-repo.
-
-**Why it matters.** The concrete consequence — the bug that fires, the cost paid, the change this
-makes harder.
-
-**Direction.** Which way the fix goes, in a sentence or two: the unit to route it through, the
-`reuse` unit that already covers it, the adjacent change it must stay consistent with. Not the edit.
-
-**Check first.** The one place that would make this fine, if anything does — the caller that may
-already validate, the guard, the type, the config. At low confidence: the one thing that would
-settle it.
-````
+- **The header** — `# Code review — <scope> · <commit, or working tree> · <date>`, then the scope,
+  the exclusions and why, and counts by severity and by category.
+- **Category** — `correctness`, `performance`, `security`, `maintainability`, `architecture` or
+  `documentation`.
+- **What's wrong** — the behaviour today. **Why it matters** — the bug that fires, the cost paid,
+  the change this makes harder.
+- **Direction** — in a sentence or two: the unit to route the fix through, the `reuse` unit that
+  already covers it, the adjacent change it must stay consistent with.
+- **Check first** — the caller that may already validate, the guard, the type, the config.
 
 ## Step 4 — Report
 

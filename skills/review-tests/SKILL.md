@@ -2,7 +2,7 @@
 name: review-tests
 description: Audit the tests for a scope I name and write the findings as one checklist document into `.craftstep/`, for /craftstep:fix to work through. Never writes or repairs a test itself.
 argument-hint: "what to review — e.g. the whole suite, tests/api, the auth flow, since main; blank asks"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Write, Edit, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -15,6 +15,10 @@ finding at a time by `/craftstep:fix`, in a later session that has no memory of 
 **This skill writes one file: `.craftstep/test-findings.md`.** It never touches other files,
 `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording,
 propose it once you are done and let me apply it.
+
+## The findings format
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
 
 ## Step 0 — Load this project's conventions
 
@@ -148,70 +152,29 @@ the repo answers. If nothing is worth asking, skip this step.
 
 ## Step 4 — Write the findings document
 
-Write `.craftstep/test-findings.md`. Number the findings `NNN`, three digits zero-padded, in
-the order fixes should be applied. An `approach` finding that changes a convention comes before
-the tests that would be written under it.
+Write `.craftstep/test-findings.md` in the format above. A long document goes in parts: Write the
+header and checklist first, then append the findings in order with Edit.
 
-One finding is one fix. Merge findings that share a root cause, repeat one mechanical change across
-sites, or would leave the suite inconsistent if fixed apart; split anything that would touch
-unrelated files. **Two findings must never point opposite ways on the same lines** — merge them, or
-state the dependency in `Apply`.
+What is this review's own:
 
-**Write what only this review knows, and stop there.** The fixer confirms each finding against the
-code and decides the change itself, against the suite as it is by then — earlier fixes will have
-moved it. What it can't get from the code is what this pass saw across the whole set: every site,
-how findings depend on each other, which scenarios matter and which way a fix should go. The test
-code, what it mustn't touch and the commands that prove it are the fixer's; don't write them.
-
-**The fixer reads one section, never the whole document.** Each finding stands alone: no section
-leans on another, or on the systemic patterns, except by number. The checklist is the fixer's to
-tick off — leave every box empty.
-
-A long document goes in parts: Write the header and checklist first, then append the findings in
-order with Edit.
-
-````markdown
-# Test review — <scope> · <commit, or working tree> · <date>
-
-Scope; exclusions and why; counts by severity and by category; any step 3 question I left
-unanswered.
-
-## Checklist
-
-- [ ] **001** · <severity> · <category> — <title>
-- [ ] **002** · <severity> · <category> · low confidence — <title>
-
-## Systemic patterns
-
-The three to five patterns worth fixing at the root rather than per instance. One that is itself
-actionable is a finding of its own, named here by number.
-
-## Findings
-
-### 001 — <title>
-
-- **Category:** approach | missing test | weak test | remove/replace
-- **Severity:** critical | high | medium | low
-- **Confidence:** high | medium | low
-- **Tier:** the tier from `tests` this belongs in
-- **Sites:** `path:line`, `path:line-range` — for a missing test, the code that has none
-- **Apply:** independent | after NNN | together with NNN
-
-**What's wrong.** The suite as it stands today, quoted from it, for someone who has never opened
-this repo. For a missing test: the behaviour that ships with nothing watching it.
-
-**Why it matters.** The concrete consequence — the bug that ships undetected, the flake that costs a
-rerun and the trust that goes with it, the refactor this makes unsafe.
-
-**Direction.** Which way the fix goes. For a missing test: the scenarios to cover and the behaviour
-each must show, and the fixtures, factories and helpers to build on, by path. Otherwise: what
-replaces what's there, and the tests it must stay consistent with. Not the test code.
-
-**Check first.** The one place that would make this fine, if anything does — for a missing test, a
-test elsewhere in the tree that may already cover it; for determinism, a setup file the runner
-loads that may already fake time or seed randomness. At low confidence: the one thing that would
-settle it.
-````
+- **The order** — an `approach` finding that changes a convention comes before the tests that would
+  be written under it.
+- **One fix** — besides merging, split anything that would touch unrelated files. What this pass
+  saw also includes which scenarios matter; the test code is the fixer's.
+- **The header** — `# Test review — <scope> · <commit, or working tree> · <date>`, then the scope,
+  the exclusions and why, counts by severity and by category, and any step 3 question I left
+  unanswered.
+- **Category** — `approach`, `missing test`, `weak test` or `remove/replace`.
+- **`Tier`**, a field of its own, before `Sites` — the tier from `tests` this belongs in.
+- **Sites** — for a missing test, the code that has none.
+- **What's wrong** — the suite as it stands today; for a missing test, the behaviour that ships with
+  nothing watching it. **Why it matters** — the bug that ships undetected, the flake that costs a
+  rerun and the trust that goes with it, the refactor this makes unsafe.
+- **Direction** — for a missing test: the scenarios to cover and the behaviour each must show, and
+  the fixtures, factories and helpers to build on, by path. Otherwise: what replaces what's there,
+  and the tests it must stay consistent with. Never the test code.
+- **Check first** — for a missing test, a test elsewhere in the tree that may already cover it; for
+  determinism, a setup file the runner loads that may already fake time or seed randomness.
 
 ## Step 5 — Report
 

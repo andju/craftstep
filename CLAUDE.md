@@ -40,3 +40,5 @@ Edit the shared file, never a copy; a skill adds only what is its own policy.
 
 - `shared/backlog-format.md` — the backlog's file format; used by `backlog`
   and `wrap-up`.
+- `shared/findings-format.md` — the findings documents' format; written by
+  `diagnose`, `review-code` and `review-tests`, read by `fix`.

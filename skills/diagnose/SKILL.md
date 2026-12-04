@@ -18,6 +18,10 @@ once you are done and let me apply it.
 **The working tree may hold my uncommitted work.** Never `git stash`, `restore`, `checkout`,
 `reset`, `clean` or `bisect`. History is read with `git log`, `git blame` and `git show`.
 
+## The findings format
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
+
 ## Step 0 — Load this project's conventions
 
 Resolve each fact independently; the first source that settles it wins:
@@ -84,46 +88,25 @@ runs, so it may already exist — **never read it whole**:
   line after the last line matching `^- \[`, and its section at the end of the file, with Edit.
 - **It doesn't** — write it with the header below.
 
-**Write what only this run knows, and stop there.** The edit and the commands that prove it are the
-fixer's; don't write them.
+**Write what only this run knows, and stop there** — as the format above says. What is this skill's
+own:
 
-````markdown
-# Bug findings
-
-## Checklist
-
-- [ ] **001** · <severity> · correctness — <title>
-- [ ] **002** · <severity> · correctness · low confidence — <title>
-
-## Findings
-
-### 001 — <title>
-
-- **Category:** correctness
-- **Severity:** critical | high | medium | low
-- **Confidence:** high | medium | low
-- **Sites:** `path:line`, `path:line-range` — where the cause sits, not where it surfaces
-- **Apply:** independent | after NNN
-
-**Symptom.** What goes wrong and what should happen instead, for someone who never saw the report.
-
-**Reproduce.** The exact command and the failing output, quoted. Not reproduced: what was tried.
-
-**What's wrong.** The mechanism, quoted from the code: where the wrong value, state or assumption
-is introduced, and how it gets from there to the symptom.
-
-**Why it matters.** Who hits it and when; what else the same cause breaks.
-
-**Direction.** Which way the fix goes, in a sentence or two, and the tier a regression test for it
-belongs in. Not the edit.
-
-**Check first.** The one place that would make this fine or move the cause, if anything does. At low
-confidence: the one thing that would settle it.
-````
+- **The header** — `# Bug findings`, with no summary and no systemic patterns.
+- **Category** — always `correctness`.
+- **Sites** — where the cause sits, not where it surfaces.
+- **Two paragraphs of its own**, before **What's wrong**:
+  - **Symptom.** What goes wrong and what should happen instead, for someone who never saw the
+    report.
+  - **Reproduce.** The exact command and the failing output, quoted. Not reproduced: what was
+    tried.
+- **What's wrong** — the mechanism: where the wrong value, state or assumption is introduced, and
+  how it gets from there to the symptom. **Why it matters** — who hits it and when; what else the
+  same cause breaks.
+- **Direction** — in a sentence or two, and the tier a regression test for it belongs in.
+- **Check first** — the one place that would make this fine or move the cause.
 
 Confidence is high only for a cause step 3 confirmed on a failure step 2 reproduced. A cause you
-believe but could not confirm is written at low confidence. Number three digits, zero-padded; leave
-every box empty.
+believe but could not confirm is written at low confidence.
 
 ## Step 5 — Report
 

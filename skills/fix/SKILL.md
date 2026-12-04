@@ -21,6 +21,13 @@ If the run turns up a fact worth recording, propose it once you are done and let
 **The working tree may hold my uncommitted work** — often the very changes that were reviewed.
 Never `git stash`, `restore`, `checkout`, `reset` or `clean`; an edit is undone with another edit.
 
+## The findings format
+
+The format below is written for the skills that write a findings document; here it is what you
+read. You are the fixer it names.
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
+
 ## Step 0 — This project's conventions, resolved when the brief needs them
 
 **Resolve nothing yet.** Steps 1 and 2 need no project fact: a run that finds no document, or
@@ -45,8 +52,7 @@ What each fact feeds, and how to infer it from the repo:
 
 **Never read a findings document whole.** Work it with greps and ranged reads:
 
-- **The checklist** — one line per finding, `- [ ] **NNN** · severity · category — title`. The open
-  ones: `grep -n "^- \[ \]"`.
+- **The checklist** — the open lines: `grep -n "^- \[ \]"`.
 - **A finding** — `grep -n "^### NNN "`, then a ranged read from that line to the next `### `.
 
 Step 5 marks the checklist; what each state means:
@@ -59,8 +65,8 @@ Step 5 marks the checklist; what each state means:
 | `- [x] … — not a defect: closed by you` | refuted by me | no — closed |
 | `- [ ] … — needs you: <question>` | waits on a decision of mine | no — open until I name it |
 
-- **Named** — `code-003`, `test-7`, `bug-001`, or a bare `003` where only one document has an `003` (both have
-  one — ask which). Closed — say so and stop. A `needs you` I name again comes with my decision, in
+- **Named** — `code-003`, `test-7`, `bug-001`, or a bare `003` where only one document has an `003` (more
+  than one has — ask which). Closed — say so and stop. A `needs you` I name again comes with my decision, in
   $ARGUMENTS or in answer to its question asked again. Its `Apply` waits on a finding that is
   still open — say which, and ask whether to go ahead anyway.
 - **Blank** — the first unmarked open line whose finding's `Apply` doesn't wait on one that is
@@ -69,8 +75,8 @@ Step 5 marks the checklist; what each state means:
   question, and stop.
 - **`Apply: together with NNN`** — one fix with NNN: check both, brief both as one, tick both.
 
-The findings documents live in `.craftstep/` at the repo root. No `bug-findings.md`,
-`code-findings.md` or `test-findings.md` there — say so and stop. A checklist line
+No findings document — none of those the format above names is in `.craftstep/` — say so and
+stop. A checklist line
 with no `### NNN` section means the review didn't finish writing — say so and stop.
 
 ## Step 2 — Check the finding before anything changes

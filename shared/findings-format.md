@@ -1,0 +1,63 @@
+A findings document is a checklist of findings for `/craftstep:fix` to work through, one finding per
+run. Three skills write one each, into `.craftstep/` at the repo root: `/craftstep:diagnose` writes
+`bug-findings.md`, `/craftstep:review-code` writes `code-findings.md`, and `/craftstep:review-tests`
+writes `test-findings.md`. `/craftstep:fix` names a finding by the document's prefix and its number:
+`bug-001`, `code-003`, `test-007`.
+
+**The shape.** In this order:
+
+1. **The header** — a `# ` title line, and for a review a short summary under it; the skill writing
+   the document gives both.
+2. **`## Checklist`** — one line per finding, in number order:
+
+   ```markdown
+   - [ ] **001** · <severity> · <category> — <title>
+   - [ ] **002** · <severity> · <category> · low confidence — <title>
+   ```
+
+   `· low confidence` only at low confidence. The writer leaves every box empty: the checklist is
+   `/craftstep:fix`'s to tick off.
+3. **`## Systemic patterns`** — reviews only: the three to five patterns worth fixing at the root
+   rather than per instance. One that is itself actionable is a finding of its own, named here by
+   number.
+4. **`## Findings`** — one section per finding, in number order:
+
+````markdown
+### 001 — <title>
+
+- **Category:** <one of the categories the skill writing it lists>
+- **Severity:** critical | high | medium | low
+- **Confidence:** high | medium | low
+- <the fields of its own the skill writing it adds, if any>
+- **Sites:** `path:line`, `path:line-range`
+- **Apply:** independent | after NNN | together with NNN
+
+<the paragraphs of its own the skill writing it adds, if any>
+
+**What's wrong.** Quoted from the code, for someone who has never opened this repo.
+
+**Why it matters.** The concrete consequence.
+
+**Direction.** Which way the fix goes. Not the edit itself.
+
+**Check first.** The one place that would make this fine, if anything does. At low confidence: the
+one thing that would settle it.
+````
+
+**Numbers** are three digits, zero-padded, in the order fixes should be applied. A checklist line
+and its section carry the same number and title. **`Apply`** says what a fix waits on: `after NNN`
+— that finding is fixed first; `together with NNN` — the two are one fix, checked, briefed and
+ticked together.
+
+**One finding is one fix.** Merge findings that share a root cause, repeat one mechanical change
+across sites, or would leave the code inconsistent if fixed apart. **Two findings must never point
+opposite ways on the same lines** — merge them, or state the dependency in `Apply`.
+
+**Write what only this run knows, and stop there.** The fixer confirms each finding against the
+code and decides the edit itself, against the code as it is by then — earlier fixes will have moved
+it. What it can't get from the code is what this run saw: every site, how findings depend on each
+other, which way a fix should go and what it must stay consistent with. The edit, what it mustn't
+touch and the commands that prove it are the fixer's; don't write them.
+
+**The fixer reads one section, never the whole document.** Each finding stands alone: no section
+leans on another, or on the systemic patterns, except by number.
