@@ -44,13 +44,15 @@ After wrap-up: move to `docs/specs/archive/`
 
 ## backlog
 
-`docs/backlog.md`
+`docs/backlog/`
 
-<!-- A single file: work agreed but not yet specified. Written by
-     `/craftstep:wrap-up` and `/craftstep:backlog`, read by
-     `/craftstep:plan next`. `/craftstep:design-solution` started from an
-     entry writes the record's path into that entry.
-     Defaults to `.craftstep/backlog.md` when unset. -->
+<!-- A folder in Backlog.md's file format: work agreed but not yet
+     specified, one file per entry. Written by `/craftstep:wrap-up` and
+     `/craftstep:backlog`, read by `/craftstep:plan next`.
+     `/craftstep:design-solution` started from an entry links the record
+     into it and moves it to `Ready`. Defaults to `.craftstep/backlog/` when
+     unset. See Working files for the format, Backlog board for the
+     optional board. -->
 
 ## decisions
 

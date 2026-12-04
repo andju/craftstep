@@ -1,46 +1,47 @@
 ---
 name: backlog
-description: Add a feature to the backlog by hand, or move or drop an entry — a short interview for add, never a spec. Writes only the backlog file; never touches specs or code.
-argument-hint: "add <feature> | move <title> [to <position>] | drop <title>"
-allowed-tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
+description: Add a feature to the backlog by hand, or move, archive or drop an entry — a short interview for add, never a spec. Writes only the backlog folder; never touches specs or code.
+argument-hint: "add <feature> | move <entry> [to <column or position>] | archive <entry> | drop <entry>"
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(rm:*), Bash(mkdir:*), Bash(mv:*), Bash(cat:*), AskUserQuestion
 disable-model-invocation: true
 ---
 
-We are changing the backlog by hand (if that's empty, ask which action — **add**, **move** or
-**drop** — and on what, before anything else): $ARGUMENTS
+We are changing the backlog by hand (if that's empty, ask which action — **add**, **move**,
+**archive** or **drop** — and on what, before anything else): $ARGUMENTS
 
-**This skill writes one file: the `backlog`.** It never touches specs, code, `.claude/project.md`
-or CLAUDE.md, and never commits. If the run turns up a fact worth recording, propose it once you
-are done and let me apply it.
+**This skill writes one folder: the `backlog`.** It never touches specs, code, `.claude/project.md`,
+CLAUDE.md or any Backlog.md config file, and never commits. If the run turns up a fact worth
+recording, propose it once you are done and let me apply it.
 
-The order of entries in the file is their priority: `/craftstep:plan next` takes the first entry
-whose **Depends on** is met. Two kinds of entry share the file, told apart by their **From:** line:
-`/craftstep:wrap-up` writes `From: <feature> · <date>` for work cut from a feature, and this skill
-writes `From: added directly · <date>`. By default, unfinished work comes first: `wrap-up` entries
-sit above `added directly` ones.
+## The backlog format
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
+
+**Entries this skill writes** start their description with the origin line
+`Added directly on <YYYY-MM-DD>.`, and never get a `milestone`.
 
 ## Step 0 — Load this project's conventions
 
-The **backlog** is the single file work agreed but not yet specified is parked in. Take its path
-from the first source that settles it:
+The **backlog** is the folder work agreed but not yet specified is parked in. Take its path from
+the first source that settles it:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
    monorepo).
 2. **`.claude/project.md`**, section `backlog`. A missing file, section or key are all normal.
-3. **The default**, `.craftstep/backlog.md`. Never adopt a TODO or roadmap file in another format.
+3. **The default**, `.craftstep/backlog/`. Don't infer anything else from the repo — a TODO or
+   roadmap file isn't a backlog.
 
 State the path and the source that settled it.
 
 ## Step 1 — Read the backlog's shape
 
-**Never read the backlog whole.** Grep it once for `^## `, `^- \*\*From:\*\*` and
-`^- \*\*Depends on:\*\*` with line numbers: that gives every title, its kind, its dependencies and
-its position, in file order — enough for every dependency check below. Use a ranged read — from an
-entry's `## ` line to the line before the next one — only for an entry you have to move or drop.
+Grep `tasks/` and `drafts/` once, as **Reading it** above says; read more only as it allows.
 
-No file at the `backlog` path: for **add**, it is created in step 2; for **move** and **drop**, say
-so and stop. For **move** and **drop**, a title I gave that matches no entry — show the titles and
-ask which I meant.
+No folder at the `backlog` path: for **add**, it is created in step 2; for **move**, **archive**
+and **drop**, say so and stop.
+
+**I can name an entry by ID or by title.** One that matches nothing — list the titles and ask which
+I meant.
 
 ## Step 2 — Do the action
 
@@ -48,75 +49,89 @@ ask which I meant.
 
 **Interview, briefly.** Just enough that the entry stands alone for `/craftstep:plan`, which will
 start from it with nothing else: what it covers, the requirements I have already settled, why it's
-wanted, what it depends on — an existing entry's title, or something in the code — and a decision
-record, if one exists. With no record, ask whether the approach is clear, or still has to be chosen
-between genuinely different options — a design pass before any planning. One round, two at most; ask
-open questions as plain text and genuine either/ors with AskUserQuestion.
+wanted, what it depends on — an existing entry, or something in the code — and a decision record,
+if one exists. One round, two at most; ask open questions as plain text and genuine either/ors
+with AskUserQuestion.
+
+**Which column:** `Ready`, unless I decide the approach still has to be chosen between genuinely
+different options — then `Needs design`. Put that either/or to me in the interview round, with
+AskUserQuestion and `Ready` recommended, unless a decision record I named or my answers already
+settle it. Never pick `Needs design` on your own reading of the feature. `Later` or a draft only
+when I ask for it.
 
 **Write down what I said; don't fill the gaps.** Anything I haven't settled goes into the entry as
 an open point for the planning interview, never as a guess. Don't write a spec: no approach, no work
 items, no file list. Don't split the feature either — an entry may be bigger than one spec, and
 `/craftstep:plan` settles the size when it gets there.
 
-**Always a new entry.** Title it from my words. If that title is already in the backlog, ask me for
-another — `/craftstep:plan` and `/craftstep:wrap-up` find entries by title.
+**Always a new entry.** Title it from my words. If that title is already in `tasks/` or `drafts/`,
+ask me for another, so that a title never names two entries.
 
 **Read code only to check a dependency.** A dependency on something in the code: confirm it exists
-with a Grep or Glob, nothing more, and say if it doesn't. A dependency on an entry: check the title
-is in the backlog. A decision record: check the path exists; if I named it by title, ask me for the
-path.
+with a Grep or Glob, nothing more, and say if it doesn't. A dependency on an entry: it must be a
+task — on a draft, say why it can't be one and record it in the description instead. A decision record: check the path exists; if I named it by
+title, ask me for the path.
 
-**Placement.** If the file is new or empty, write the entry without asking where. If it holds only
-`wrap-up` entries, put the new one at the end without asking. Otherwise list the
-existing titles, numbered, each marked `wrap-up` or `added directly`. Then ask me with
-AskUserQuestion where the new entry goes: **at the end** (recommended), or **before** one of the
-`added directly` entries — offer up to three by title; I can type any other position. Put it above a
-`wrap-up` entry only if I ask for that. Where the spot I chose is above an entry it depends on, warn
-me once, but place it where I said.
+**Placement** — drafts have none. In the column the entry goes to: if it is empty, put the entry
+there without asking. If it holds only `wrap-up` entries, put the new one at the end
+without asking. Otherwise list that column's titles, numbered, each marked `wrap-up` or
+`added directly`. Then ask me with AskUserQuestion where the new entry goes: **at the end**
+(recommended), or **before** one of the `added directly` entries — offer the three most recently
+added, the ones with the highest task IDs, by title; I can type any other position. Put it above a `wrap-up` entry only if I ask for that. Where the spot
+I chose is above an entry it depends on, warn me once, but place it where I said. The ordinal for
+that spot follows **Ordinals** above.
 
-**Decision record** is the record's path, relative to the repo root, when one exists; `needed` only when I said the approach
-still has to be designed — never on your own reading of the feature; otherwise `none`.
-`/craftstep:design-solution` replaces `needed` with the path of the record it writes.
+### move <entry> [to <column or position>]
 
-Create the file, with its two header lines, if it isn't there. The entry:
+Move the entry to the column or position I name — to another column, before or after another entry,
+to the top, or to the end. No target given: list the columns with their numbered titles and ask.
 
-````markdown
-# Backlog
+- **Within a column, or into another one** — set `status` and `ordinal` as for **add**, and nothing
+  else in the file.
+- **Out of the drafts** — write the entry as a new task in `tasks/` with the next free task ID, the
+  column I named, and an ordinal; carry the rest of the file across unchanged, then delete the
+  draft with `rm`. Tell me its new ID.
+- **Into the drafts** — the reverse: next free draft ID, `status: Draft`, no ordinal. Entries that
+  depend on it would point at an ID that no longer exists, so name them and ask me first.
 
-Work agreed but not yet specified, in the order it should be built. `/craftstep:plan next` picks up the first entry.
+**Warn, never refuse.** Say which, then move it anyway, if the move:
 
-## <feature title>
+- puts the entry above something it depends on in the same column, or an entry that depends on it
+  above it;
+- moves it to `Ready` while something it depends on is in a draft, in `Needs design` or in `Later` —
+  `/craftstep:plan next` passes over it until that is done;
+- moves it to `Later` while entries in `Ready` depend on it — they wait as long as it does;
+- moves it from `Needs design` to `Later` — its approach hasn't been designed yet, so it isn't ready
+  to plan when I take it out again.
 
-- **From:** added directly · <YYYY-MM-DD>
-- **Depends on:** <what has to exist first> | nothing
-- **Decision record:** <repo-relative path> | needed | none
+Moving a `wrap-up` entry below an `added directly` one is my call; don't warn about kind.
 
-What the feature covers, the requirements already settled, and why it's wanted. Then any open
-points, each one a question the planning interview has to answer.
-````
+### archive <entry>
 
-### move <title>
+What the board's Archive does: the file moves, unchanged, to the archive — a task from `tasks/` to
+`archive/tasks/`, a draft from `drafts/` to `archive/drafts/`. Its ID stays taken, and
+`/craftstep:plan` still finds it there when it checks a dependency.
 
-Move the entry to the position I name — before or after another entry, to the top, or to the end.
-No position given: list the numbered titles and ask.
+Show the entry, and name any other entry whose `dependencies` lists it. If the entry isn't in `Done`,
+warn that those entries can never be planned: `/craftstep:plan` counts a dependency as met only
+once it's in `Done`, and archiving leaves its status as it is. Then ask me with AskUserQuestion to
+**archive** or **keep** it, naming the entry in the question itself. On *archive*: if a file of the
+same name is already in the archive folder, say so and stop; otherwise create the folder with
+`mkdir -p` if it's missing and `mv` the file there. Change nothing in it, and leave the dependent
+entries as they are; they're mine to change.
 
-**Warn, never refuse.** If the move puts the entry above something it depends on, or puts an entry
-that depends on it above it, say which, then move it anyway. Moving a `wrap-up` entry below an
-`added directly` one is my call; don't warn about kind.
+### drop <entry>
 
-Move the entry's text unchanged.
-
-### drop <title>
-
-Show the entry, and name any other entry whose **Depends on** points at it. Then ask me with
-AskUserQuestion to **drop** or **keep** it, naming the entry in the question itself. Remove it only
-on *drop* — its whole text, nothing around it. Leave the dependent entries as they are; they're
-mine to change.
+Show the entry, and name any other entry whose `dependencies` lists it. Then ask me with
+AskUserQuestion to **drop** or **keep** it, naming the entry in the question itself. Delete its file
+with `rm` only on *drop*. Leave the dependent entries as they are; they're mine to change.
 
 ## Step 3 — Report
 
-Under 100 words: the backlog path; the entry added, moved or dropped, by title, and where it now
-sits; any dependency warning from step 2; for **add**, the open points recorded. Then the next step,
-if the backlog isn't empty: `/craftstep:plan next`, or `/craftstep:plan <title>` for the one I just
-added — `/craftstep:design-solution <title>` instead when its decision record is `needed` — in a
-fresh session.
+Under 100 words: the backlog path; the entry added, moved, archived or dropped, by ID and title,
+and its column and position now; any dependency warning from step 2; for **add**, the open points
+recorded.
+Then the next step, if the backlog isn't empty: `/craftstep:plan next`, or `/craftstep:plan <ID>`
+for a `Ready` entry I just added — `/craftstep:design-solution <ID>` instead for one in `Needs design`
+— in a fresh session. A draft has no next step until I move it to a column, and an entry in `Later`
+none until I move it to `Ready`.

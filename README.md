@@ -66,6 +66,10 @@ start in a fresh session. Those files are grouped in `.craftstep/` at the repo
 root — see [Working files](docs/working-files.md) for what each one holds and
 what to commit.
 
+The backlog uses [Backlog.md](https://github.com/MrLesk/Backlog.md)'s
+file format, so you can manage it on a kanban board if you like — see
+[Backlog board](docs/backlog-board.md); the skills don't need it.
+
 ### A feature, end to end
 
 Optionally, start on a feature branch: it keeps the spec, the review findings
@@ -112,7 +116,7 @@ and the half-finished code off `main` until you're happy with all three.
 | [`review-tests <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh–max) |
 | [`fix [finding]`](docs/steps.md#fix) | the fix, ticked off in the checklist | Opus (high) |
 | [`wrap-up`](docs/steps.md#wrap-up) | deferred work in the backlog; a commit message | Sonnet |
-| [`backlog add\|move\|drop`](docs/steps.md#backlog) | an entry in the backlog | Sonnet |
+| [`backlog add\|move\|archive\|drop`](docs/steps.md#backlog) | an entry in the backlog | Sonnet |
 | [`diagnose <symptom>`](docs/steps.md#diagnose) | a finding for `fix` | Opus (high–xhigh) |
 
 `implement` and `fix` hand their larger edits to a subagent on the `sonnet`

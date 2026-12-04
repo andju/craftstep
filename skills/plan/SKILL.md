@@ -28,8 +28,10 @@ settles it:
 What each fact is, and how to infer it from the repo:
 
 - **plans** — the file the spec gets written to. Default to `.craftstep/spec.md`.
-- **backlog** — the file deferred slices are parked in. Read only when I ask for an entry;
-  never written here. Default to `.craftstep/backlog.md`.
+- **backlog** — the folder deferred slices are parked in, one file per entry. Read only to
+  match my request against its entries and to read the one I ask for; never written here.
+  Default to `.craftstep/backlog/`; don't infer anything else from the repo — a TODO or
+  roadmap file isn't a backlog.
 - **tests** — the tiers that exist here and what belongs in each. Infer by globbing for
   test locations and per-language test file patterns, reading one or two existing tests
   from each tier, and checking the CI config for how they're run.
@@ -64,22 +66,44 @@ assumption restated in the question itself: **stop** — so I can run `/craftste
 path>` and finish the record first — or **plan anyway**. If I plan anyway, the assumption goes
 under **When this plan is wrong**, in the record's words.
 
-**If I ask for a backlog entry** — `next`, or an entry's title: find it in the `backlog` file with
-a grep on `^## ` and a ranged read of that one entry; never read the backlog whole. `next` is the
-first entry whose **Depends on** is met. Nothing there — say so and stop.
+**Check whether I asked for a backlog entry.** The `backlog` folder holds one file per entry,
+drafts under `drafts/`, everything else under `tasks/`. If it exists, grep `tasks/` and `drafts/`
+once for `^(id|title|status|ordinal):` with file names. That grep is all you read of it until you
+know which entry you need; never read the backlog whole, and never run the `backlog` CLI, even
+where it's installed. I asked for an entry when $ARGUMENTS is:
+
+- `next`,
+- an entry's exact ID, or
+- an entry's exact title, ignoring case.
+
+If $ARGUMENTS comes close to a title without matching it, ask me with AskUserQuestion, the entry's
+ID and title in the question itself: **plan that entry**, or **plan my text as a new feature**.
+Anything else is a feature description, and the rest of this section doesn't apply. Once you know
+the entry, read its file.
+
+`next` is the first entry with `status: Ready` — lowest `ordinal` first, entries without one after,
+by `created_date` — whose dependencies are met. Its `dependencies` are IDs of other entries; one
+is met when that entry's `status` is `Done`, in `tasks/` or in the archive folders
+`archive/tasks/` and `completed/`. A dependency you can't find is not met, and never will be —
+the entry was deleted: name each `Ready` entry you skip for one, with the missing ID, and say that
+removing the ID from its `dependencies` unblocks it. Nothing qualifies — say so and stop.
 
 - The entry is the request. What it records as settled is not a question.
 - It was written against the code as it was then: check what it assumes against the code as it is
   now before relying on it.
-- Read the decision record it names, and treat it as above.
-- **Decision record: `needed`** — the approach is still to be designed, and that comes first. Say
-  so before anything else, then ask me with AskUserQuestion, the entry's title in the question
-  itself: **stop** — so I can run `/craftstep:design-solution <title>`, which writes the record and
-  puts its path in the entry — or **plan anyway**. `next` stops at such an entry too; it never
-  skips to the one after. If I plan anyway, the approach is settled in the interview like any
-  other open point.
-- Leave the backlog file alone. Name the entry under **Feature** as `Backlog entry: <title>`;
-  `/craftstep:wrap-up` removes it once the feature is done.
+- Read the decision record its `documentation` names, and treat it as above.
+- **`status: Needs design`** — the approach is still to be designed, and that comes first. Say so
+  before anything else, then ask me with AskUserQuestion, the entry's ID and title in the question
+  itself: **stop** — so I can run `/craftstep:design-solution <ID>`, which writes the record, links
+  it into the entry and moves it to `Ready` — or **plan anyway**. If I plan anyway, the approach is
+  settled in the interview like any other open point.
+- **`status: Later`** — I parked it: its approach is settled, but it isn't to be planned yet. Say
+  so, then ask me the same way: **stop**, or **plan anyway**.
+- **A draft** — I'm still clarifying it. Say so, then ask me the same way: **stop**, or **plan anyway**.
+- **`status: Done`** — it's closed; anything left of it was parked as entries of its own. Say so
+  and stop.
+- Leave the backlog alone. Name the entry under **Feature** as `Backlog entry: <ID> <title>`;
+  `/craftstep:wrap-up` marks it done when the feature is wrapped up.
 
 **Settle the size.** Whatever you're working from can cover more than one feature. If what
 you're holding needs more than one spec, say so now: propose the split as an ordered list
@@ -161,7 +185,7 @@ Use these headings:
 
 - **Feature** — what we're building and the requirements, in enough detail that someone
   who wasn't in the interview can tell whether the result is right. A spec planned from
-  a backlog entry names it here: `Backlog entry: <title>`.
+  a backlog entry names it here: `Backlog entry: <ID> <title>`.
 - **Approach** — the chosen implementation route. Where a decision record settled it, cite
   the record and cover only what the record left to this level.
 - **Rejected alternatives** — each option raised and dropped, with the reason, including
@@ -188,9 +212,10 @@ Use these headings:
   of leaving the section empty.
 - **Deferred** — every slice cut from this spec, at any step, that is still meant to be built,
   in the order it should be built. Per slice: a title, what it covers, the requirements the
-  interview already settled, what it depends on, and why it was cut. `/craftstep:wrap-up` moves
-  these to the backlog and a later run plans from them, so each stands alone without the rest of
-  this spec. The implementer builds none of it. If nothing was cut, say so.
+  interview already settled, what it depends on, whether its approach still has to be designed,
+  and why it was cut. `/craftstep:wrap-up` moves these to the backlog and a later run plans from
+  them, so each stands alone without the rest of this spec. The implementer builds none of it. If
+  nothing was cut, say so.
 - **When this plan is wrong** — name the specific places you're least confident the
   codebase matches the plan, then state the rule: if reality contradicts this spec, stop
   and report the contradiction rather than improvising around it. Only take uncertainty

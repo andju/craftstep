@@ -29,3 +29,14 @@ Rules that apply to every skill:
   the user to apply.
 - **Need a fact the schema doesn't cover?** Propose a schema addition — and
   update the schema in `docs/configuration.md` — rather than inventing a private key.
+
+## Shared prose
+
+Text that several skills must state identically lives in `shared/` and is
+pulled into each skill when it loads, with
+``!`cat '${CLAUDE_PLUGIN_ROOT}/shared/<file>.md'` `` (plus `Bash(cat:*)` in the
+skill's `allowed-tools`, or the skill aborts at start-up outside auto mode).
+Edit the shared file, never a copy; a skill adds only what is its own policy.
+
+- `shared/backlog-format.md` — the backlog's file format; used by `backlog`
+  and `wrap-up`.

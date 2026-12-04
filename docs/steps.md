@@ -9,15 +9,16 @@ recommendation dates, the first part still tells you what to pick.
 
 - [Setup](#setup)
 - [Plan](#plan)
+  - [Plan from the backlog](#plan-from-the-backlog)
 - [Review the spec](#review-the-spec)
 - [Implement](#implement)
 - [Review code and tests](#review-code-and-tests)
 - [Fix](#fix)
 - [Wrap up](#wrap-up)
 - [Backlog](#backlog)
-  - [Add, move or drop entries](#add-move-or-drop-entries)
 - [Diagnose](#diagnose)
 - [Design solution](#design-solution)
+  - [Design a backlog entry](#design-a-backlog-entry)
 - [Spike](#spike)
   - [Finishing a proposed design](#finishing-a-proposed-design)
 
@@ -49,8 +50,22 @@ It interviews you to clarify open points and writes an implementation-ready
 spec. This is the cheapest point at which to change your mind: a wrong assumption
 caught in the spec costs a sentence, the same one caught later costs a rewrite.
 
-Give it `next`, or a backlog entry's title, to plan from the
-[backlog](#backlog) instead of a description.
+### Plan from the backlog
+
+To plan the next entry in the [backlog](working-files.md#the-backlog) instead
+of a description, start a fresh session:
+
+```
+/craftstep:plan next
+```
+
+`next` takes the first entry in `Ready` whose dependencies are done; give an
+entry's ID or title instead to pick that one. The entry stands in for the
+feature description, so what it records as settled isn't asked again. From
+there the feature path runs unchanged.
+
+An entry in `Needs design` still needs its approach chosen. Name one and Plan
+stops and points you to [Design solution](#design-a-backlog-entry) first.
 
 **Recommended model: Opus (xhigh).** What it needs from a model: completeness,
 and the nerve to push back. The spec is executed literally by the next step, so
@@ -165,18 +180,24 @@ When the feature is done, close it out:
 /craftstep:wrap-up
 ```
 
-It does three things, in an order that matters: the second may delete the
-spec, and the commit message comes last so no question hides it:
+It works through five steps:
 
-1. **Parks what the spec deferred.** Every slice under the spec's **Deferred**
-   heading — and any work item you decide not to finish now — becomes an entry
-   in the backlog, complete enough to plan from once the spec is gone. If the
-   feature itself came from a backlog entry, that entry is removed. Decisions
-   from the implementation log go into the entries they bear on.
-2. **Asks what to do with the spec** and its log — delete them, leave them, or
+1. **Asks about unfinished work items.** If any are left, you choose: go back
+   and finish them, defer them, or drop them as no longer needed — item by item
+   if you like. Dropped ones are named in the report and the commit message.
+2. **Parks what the spec deferred.** Every slice under the spec's **Deferred**
+   heading becomes a new entry in the backlog, complete enough to plan from
+   once the spec is gone, with the decisions from the implementation log in the
+   entries they bear on. Work items you deferred become one more entry, the
+   feature's remainder, placed ahead of the slices.
+3. **Closes the backlog entry the feature came from**, if there was one. It is
+   marked done, its description untouched. Entries that depend on it gain the
+   new entries as dependencies, so they wait for the whole feature, not just
+   this spec.
+4. **Asks what to do with the spec** and its log — delete them, leave them, or
    move them to an archive folder — recommending what `plans` records under
    `After wrap-up:`, or deletion when nothing is recorded.
-3. **Drafts a commit message** from the spec and the decisions in its log, as
+5. **Drafts a commit message** from the spec and the decisions in its log, as
    the last thing in its final report; it never commits.
 
 The spec and its log are the only files it will remove. Findings documents are
@@ -188,53 +209,30 @@ nothing in it is a call the spec hasn't already made.
 
 ## Backlog
 
-Wrap-up parks every slice a feature deferred in the backlog. To plan the next
-one, start a fresh session:
-
-```
-/craftstep:plan next
-```
-
-`next` takes the first entry whose dependencies are met; give an entry's title
-instead to pick that one. The entry stands in for the feature description, so
-what it records as settled isn't asked again. From there the feature path runs
-unchanged, starting at [Plan](#plan).
-
-An entry whose approach is still open carries `Decision record: needed`. When
-Plan reaches such an entry, it stops and points you to
-[Design solution](#design-solution) first. Run that, then come back:
-
-```
-/craftstep:design-solution Export invoices as PDF
-```
-
-The entry becomes the problem statement, and once the record is written its
-path replaces `needed` in the entry — so the next `plan next` picks it up with
-the decision already made.
-
-### Add, move or drop entries
-
-Not everything in the backlog has to come from a wrap-up. Park a whole feature
-there by hand:
+Wrap-up parks every slice a feature deferred in the
+[backlog](working-files.md#the-backlog), and `plan next` takes them out again —
+see [Plan from the backlog](#plan-from-the-backlog). Not everything in the
+backlog has to come from a wrap-up. Park a whole feature there by hand:
 
 ```
 /craftstep:backlog add Export invoices as PDF
 ```
 
 A short interview records what it covers, what you've already settled, why
-it's wanted, what it depends on and whether its approach still needs designing
-— no spec, and no guesses: anything
-unsettled goes in as an open point for the planning interview. It isn't split
-either; an entry can be bigger than one spec, and `/craftstep:plan` settles the
-size when it gets there, sending the slices it cuts back through wrap-up.
+it's wanted and what it depends on — no spec, and no guesses: anything
+unsettled goes in as an open point for the planning interview. It goes to
+`Ready`, unless you say its approach still has to be designed — then to `Needs design`.
+Ask for `Later` or the drafts, and it goes there instead. It isn't
+split either; an entry can be bigger than one spec, and `/craftstep:plan`
+settles the size when it gets there, sending the slices it cuts back through
+wrap-up.
 
-The order of the file is the priority. Entries from wrap-up are marked
-`From: <feature>`, hand-added ones `From: added directly`, and by default
-unfinished work comes first: new hand-added entries go below wrap-up's, and
-wrap-up puts its slices above the hand-added ones. That's a default, not a
-rule — `/craftstep:backlog move <title>` puts any entry anywhere, warning when
-that's above something it depends on, and `/craftstep:backlog drop <title>`
-removes one once you confirm.
+The order within a column is the priority. Entries from wrap-up carry the
+feature they were cut from as their milestone; hand-added ones have none. By
+default unfinished work comes first: new hand-added entries go below wrap-up's,
+and wrap-up puts its slices above the hand-added ones.
+[Backlog board](backlog-board.md#using-it) describes how the board entries can
+be managed.
 
 **Recommended model: Sonnet.** What it needs from a model: restraint, not
 depth. The interview has to write down what you said and leave the gaps open
@@ -278,12 +276,21 @@ genuinely different options against them, and recommends one — writing a
 decision record under `decisions`. Run `/craftstep:plan` (in a fresh session)
 next, and use the record as input. From there the feature path runs unchanged.
 
-Give it a backlog entry's title instead of a problem, and the entry is the
-problem statement; the record's path is written back into the entry, so
-`/craftstep:plan <title>` finds it there.
-
 A design can take a second round the same way a spec can — see
 [Spike](#spike).
+
+### Design a backlog entry
+
+An entry in the backlog's `Needs design` column still needs its approach chosen.
+Give its ID or title instead of a problem:
+
+```
+/craftstep:design-solution TASK-12
+```
+
+The entry becomes the problem statement. Once the record is written, it is
+linked into the entry and the entry moves to the end of `Ready` — so
+`/craftstep:plan next` reaches it with the decision already made.
 
 **Recommended model: Opus, or Fable for a one-way door (xhigh).** What it needs
 from a model: judgement nothing will check, and restraint. Nothing downstream
