@@ -4,7 +4,6 @@ description: Work one finding off a review's checklist — the one I name, or th
 argument-hint: 'finding — e.g. code-003, test-007, or doc-7 003 in an older document; blank picks the next open one; add "ask" or "no-ask" to force or skip my confirmation'
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, AskUserQuestion, Agent(finding-fixer), SendMessage
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are fixing a finding from a review that `/craftstep:review-code` or `/craftstep:review-tests`

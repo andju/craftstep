@@ -4,7 +4,6 @@ description: Audit the tests for a scope I name and write the findings as a new 
 argument-hint: "what to review — e.g. the whole suite, tests/api, the auth flow, since main; blank asks"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are reviewing tests. Scope for this run (blank → step 1 settles it with me): $ARGUMENTS
@@ -28,8 +27,8 @@ propose it once you are done and let me apply it.
 
 Resolve each fact independently; the first source that settles it wins:
 
-1. **The project's CLAUDE.md** — usually in context; read from disk if not (subagents, non-root
-   packages in a monorepo).
+1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages
+   in a monorepo).
 2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `reuse`. A missing file,
    section or key are all normal.
 3. **The repo itself** — manifest, runner and coverage config, CI workflows, test layout.
@@ -38,7 +37,6 @@ What each fact does here, and how to infer it from the repo:
 
 - **backlog** — where the review is written, and a folder the review set leaves out: as **Where it
   is** above says.
-
 - **tests** — the tiers, what belongs in each, file naming. Both the review set and the tier a
   missing test belongs in. Infer from runner config, CI and language convention; confirm by
   globbing.
@@ -73,10 +71,9 @@ from the first, missing-test findings from the second. Turn the scope into both,
 Also in scope unless I say otherwise: runner and coverage config, the CI workflows that run tests,
 shared fixtures and factories, and the summary or totals of any coverage report already in the
 tree — never a full `lcov`, JSON or HTML report. Out: generated, vendored
-and lockfile paths, everything under the backlog folder step 0 found (entries and their specs, findings
-documents, spike reports, decision records), and anything not readable as text. Print all of it before
-reading it — both halves, config, total lines, exclusions and why, and the commit or working-tree state
-under review.
+and lockfile paths, everything under the backlog folder step 0 found, and anything not readable as
+text. Print all of it before reading it — both halves, config, total lines, exclusions and why, and
+the commit or working-tree state under review.
 
 **Size the set before reading it — a file count doesn't bound it.** Count the lines the pass will
 read, both halves, with Grep in count mode on `^`: it gives current line counts for tracked and

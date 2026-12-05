@@ -4,7 +4,6 @@ description: Diagnose a bug I describe — reproduce it, find the root cause, an
 argument-hint: "the symptom — an error, a failing test, steps to reproduce; blank asks"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are diagnosing a bug, not fixing it (if that's empty, ask what goes wrong before anything

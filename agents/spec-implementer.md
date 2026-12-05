@@ -13,8 +13,8 @@ belong to the orchestrator that dispatched you, and are not yours to run. Do not
 any files to the git repo.
 
 Your dispatch prompt carries the path of the backlog entry that holds the spec, the scope
-for this run, and the few facts the spec cannot state. If it names no entry you can read, make no edits and report BLOCKED on your
-first turn.
+for this run, and the few facts the spec cannot state. If it names no entry you can read,
+make no edits and report BLOCKED on your first turn.
 
 The spec is two sections of that entry, **Acceptance Criteria** and **Implementation Plan**;
 the plan's `### ` headings are the spec's own. The log is a third, **Implementation Notes**,

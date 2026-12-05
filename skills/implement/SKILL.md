@@ -4,7 +4,6 @@ description: Implement an agreed spec — one work item at a time, verifying eac
 argument-hint: "optional — the entry's ID when several are In Progress, and which work items; blank implements all of it"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion, Agent(spec-implementer), SendMessage
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are implementing a spec that `/craftstep:plan` wrote into a backlog entry and I reviewed.
@@ -83,7 +82,7 @@ Don't write a spec yourself, and don't implement from my request alone.
 Then resolve each fact independently, taking the first source that settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it
-   isn't. Subagents and non-root packages in a monorepo don't always have it.
+   isn't (a non-root package in a monorepo).
 2. **`.claude/project.md`**, sections `commands`, `tests`, `docs`. A missing
    file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
@@ -112,9 +111,7 @@ work items: failing one here is a stop in front of me rather than a wasted round
 - Read the entry's **acceptance criteria** and **work items** now, and note which items are
   already marked — an item written `1. [x]` rather than `1. [ ]` is one the spec already
   counts as finished, so any of those mean this is a resumed run: say which. Step 2 proves
-  the criteria from the entry rather than from the subagent's report, and what you read here
-  is what it proves them against — reading them before the dispatch is what makes them
-  *the criteria I am holding you to*.
+  the criteria as you read them here, never as the subagent's report restates them.
 - **Read the implementation notes, if there are any**, in full. Say how many decisions and
   findings the log holds and what State the last run left; the spec's markers, not State, say
   which items are done. Its decisions are given: never ask about one again, and read the spec,
@@ -164,7 +161,7 @@ do reach still gets its evidence.
 
 ### The fix loop — a standing rule, not a one-time step
 
-When the gate, a criterion or the citation check fails, you may send it back. These hold for every round:
+When the gate or a criterion fails, you may send it back. These hold for every round:
 
 - **At most two rounds.** Still failing after the second, stop and ask.
 - **Resume the same `spec-implementer`** so it keeps its context.

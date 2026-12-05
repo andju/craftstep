@@ -4,7 +4,6 @@ description: Set up `.claude/project.md` for this repo — work out each section
 argument-hint: "optional — which sections to (re)do, e.g. commands tests; blank does all six"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(mkdir:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are setting up the project facts every other craftstep skill reads. Sections in scope for
@@ -54,9 +53,9 @@ find no evidence, the proposal is the documented default (`backlog`, `decisions`
   find it as **Where it is** above says, so propose a value only where that order lands on the
   wrong folder — a second Backlog.md project, a `backlog/` that is someone else's. Default
   `backlog/`. Never propose a file in another format. Where the folder holds a `config.yml` whose
-  `statuses` lack any of `Needs design`, `Later`, `To Do`, `In Progress` and `Done`, name the
-  missing ones in the report for me to add there — the board shows no column for a status it
-  doesn't list, and this skill never edits that file.
+  `statuses` lack any of `Needs design`, `Later`, `To Do`, `In Progress` and `Done`, or don't end
+  with `Done`, name what to change in the report for me to apply there — the board shows no column
+  for a status it doesn't list, and treats the last one as done; this skill never edits that file.
 - **decisions** — where design and decision records live. Glob for `adr`, `decisions`,
   `rfc`, `docs/architecture` outside the backlog folder: a convention found there is kept.
   Default: the backlog's `decisions/`.
@@ -136,7 +135,7 @@ defaults, don't create the file; say so and stop.
 
 Report the path written, which sections landed, and which were skipped and why (covered by
 CLAUDE.md, matched the default, declined). Name any command recorded but never run, so I know
-what's unproven, and any status the backlog's `config.yml` lacks.
+what's unproven, and any change the backlog's `config.yml` statuses need.
 
 If the run turned up a fact that belongs in CLAUDE.md rather than here — something every
 session should have in context — propose the wording for me to apply.

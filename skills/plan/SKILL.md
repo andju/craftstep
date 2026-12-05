@@ -4,7 +4,6 @@ description: Plan a feature — interview me, push back on what won't work, then
 argument-hint: "short description of the feature, a backlog entry's ID or title, or next for the first one in To Do"
 allowed-tools: Read, Grep, Glob, AskUserQuestion, Write, Edit, Bash(cat:*), Agent(Explore)
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are planning a new feature (if that's empty, ask what we're building
@@ -33,7 +32,7 @@ The facts below drive this skill. Resolve each one independently, taking the fir
 settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it
-   isn't. Subagents and non-root packages in a monorepo don't always have it.
+   isn't (a non-root package in a monorepo).
 2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `docs`, `reuse`.
    A missing file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
@@ -108,7 +107,9 @@ removing the ID from its `dependencies` unblocks it. Nothing qualifies — say s
   settled in the interview like any other open point.
 - **`status: Later`** — I parked it: its approach is settled, but it isn't to be planned yet. Say
   so, then ask me the same way: **stop**, or **plan anyway**.
-- **`status: In Progress`** — it holds a spec already, so this run is a revision pass: see below.
+- **It holds an implementation plan**, and isn't `Done` — in `In Progress`, or moved out of it
+  since — so this run is a revision pass: see below. Its acceptance criteria are that earlier
+  spec's, not requirements I set before planning.
 - **A draft** — I'm still clarifying it, and a draft holds no spec. Say so and stop: point me at
   `/craftstep:backlog move <ID> to To Do`.
 - **`status: Done`** — it's closed; anything left of it was parked as entries of its own. Say so
@@ -119,12 +120,12 @@ you're holding needs more than one spec, say so now: propose the split as an ord
 of slices, name the one this run specs, and record the rest under **Deferred**. Interview about
 that slice only.
 
-**A revision pass.** An entry in `In Progress` holds an earlier pass at this feature. Read its
-spec in full first — acceptance criteria and implementation plan — including any annotations or
-edits I made directly in the file. You'll rewrite it incorporating them, so ask only about what
-those changes left ambiguous, and don't re-interview on settled points. Carry its **Rejected
-alternatives** forward into the rewrite — drop an entry only if the revision explicitly revives
-that option, and then say so under **Approach**. Read its implementation notes too, if
+**A revision pass.** An entry with an implementation plan holds an earlier pass at this feature.
+Read its spec in full first — acceptance criteria and implementation plan — including any
+annotations or edits I made directly in the file. You'll rewrite it incorporating them, so ask only
+about what those changes left ambiguous, and don't re-interview on settled points. Carry its
+**Rejected alternatives** forward into the rewrite — drop an entry only if the revision explicitly
+revives that option, and then say so under **Approach**. Read its implementation notes too, if
 `/craftstep:implement` left any: their decisions are answers I already gave and their findings are
 facts about the code. Fold in each one that changes what gets built, and ask about none of them
 again. The rewrite supersedes the notes, so step 4 removes them.
@@ -228,8 +229,8 @@ says:
   renamed during the run. Add the acceptance criteria and the implementation plan after its
   description, set `status: In Progress`, and give it the ordinal at the end of that column. The
   spec's criteria replace any the entry had, which they already cover, as step 1 says. On a
-  revision pass, replace both sections and remove the implementation notes; status and ordinal
-  stay. Nothing else in the file changes.
+  revision pass, replace both sections and remove the implementation notes; an entry already in
+  `In Progress` keeps its status and ordinal. Nothing else in the file changes.
 - **A feature from a description** — a new task in `tasks/`, in the format above: titled after the
   feature, `status: In Progress` with the ordinal at the end of that column, `dependencies` only
   for entries I named it waiting on, and the record's path in `documentation` when the spec rests

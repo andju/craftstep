@@ -4,14 +4,14 @@ description: Close out a feature — move the spec's deferred slices into the ba
 argument-hint: "optional — the entry's ID when several are In Progress, and anything the commit message should mention; blank is fine"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are closing out a feature that was planned and implemented. Notes for this run (may be
 empty): $ARGUMENTS
 
 **This skill writes only backlog entries:** new ones for the deferred work, the `dependencies` of
-entries waiting on this feature, and the feature's own entry, which it closes. It deletes nothing,
+entries waiting on this feature, the `ordinal` lines of a column **Ordinals** has it renumber, and
+the feature's own entry, which it closes. It deletes nothing,
 never touches code, other files, `.claude/project.md` or CLAUDE.md, and never commits, pushes or
 opens a PR. Its scope is this feature: findings documents and spike reports are not its business —
 don't read, report on or archive them. If the run turns up a fact worth recording, propose it once

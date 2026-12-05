@@ -4,7 +4,6 @@ description: Review a scope I name — uncommitted changes, a folder, a branch �
 argument-hint: "what to review — e.g. uncommitted changes, src/api, since main; blank asks"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are reviewing code. Scope for this run (blank → step 1 settles it with me): $ARGUMENTS
@@ -28,8 +27,8 @@ propose it once you are done and let me apply it.
 
 Resolve each fact independently; the first source that settles it wins:
 
-1. **The project's CLAUDE.md** — usually in context; read from disk if not (subagents, non-root
-   packages in a monorepo).
+1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages
+   in a monorepo).
 2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `docs`, `reuse`. A missing
    file, section or key are all normal.
 3. **The repo itself** — manifest, CI, lint/formatter/type config, test and docs layout.
@@ -38,7 +37,6 @@ What each fact does here, and how to infer it from the repo:
 
 - **backlog** — where the review is written, and a folder the review set leaves out: as **Where it
   is** above says.
-
 - **commands** — lint, formatter, types; their config sets the standards step 2 reviews against.
   Infer from manifest scripts and CI.
 - **tests** — how to identify test files, that drop out of the review set wherever they sit: infer
@@ -105,7 +103,7 @@ findings rank:
 2. **Performance** — repeated work in a hot path, unoptimized loops/data structures, sequential
    awaits that could be concurrent, N+1 and unbounded loads, missing memoization where the mechanism
    is visible, work on the wrong side of a boundary.
-3. **Security** — Not a security audit - consider only severe: unvalidated input, exposed or
+3. **Security** — Not a security audit — only the severe: unvalidated input, exposed or
    hardcoded secrets, an entry point missing an authorization check, path traversal, unsafe
    deserialization, permissive CORS.
 4. **Maintainability** — duplicated logic (a `reuse` unit already covers it, or both copies sit in

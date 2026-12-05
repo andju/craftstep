@@ -4,7 +4,6 @@ description: Answer one open question with throwaway code — agree the question
 argument-hint: "the question to answer, or the decision record it comes from; blank asks"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion
 disable-model-invocation: true
-user-invocable: true
 ---
 
 We are answering a question, not building a feature (if that's empty, ask what the question is

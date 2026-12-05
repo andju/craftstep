@@ -44,9 +44,7 @@ names and the docs it writes, to **decision records only** — never to a backlo
 entry, spec, implementation log, findings document or spike report. The user may
 delete those at any time. The rule is restated in `skills/fix/SKILL.md`,
 `agents/spec-implementer.md` and `agents/finding-fixer.md`; keep the three in step.
-`fix` and `implement` also grep the lines they add for other citations before
-accepting a change. A new code-writing skill or agent must state the rule and run
-the same check.
+A new code-writing skill or agent must state the rule.
 
 ## The skill's arguments
 
