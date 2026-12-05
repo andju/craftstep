@@ -2,7 +2,7 @@
 name: design-solution
 description: Design a solution before anything gets planned — interview me, weigh genuinely different options against criteria we agree, then recommend one and write the decision record; or revise a proposed record once a spike has tested what it rests on. Started from a backlog entry, links the record into it. Never writes a spec or code.
 argument-hint: "the problem this run settles, a backlog entry's ID or title, or a proposed record to revise; blank asks"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Write, Edit, AskUserQuestion, Agent(Explore)
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion, Agent(Explore)
 disable-model-invocation: true
 ---
 
@@ -20,6 +20,10 @@ entry, that entry's `documentation`, `status` and `ordinal` lines. It never touc
 other backlog entries, `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth
 recording, propose it once you are done and let me apply it.
 
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+
 ## Step 0 — Load this project's conventions
 
 The facts below drive this skill. Resolve each one independently, taking the first source that
@@ -33,10 +37,10 @@ settles it:
 What each fact does here, and how to infer it from the repo:
 
 - **decisions** — where records are read from and the new one is written. Infer from an existing
-  record convention wherever it sits; default to `docs/architecture/decisions/`.
-- **backlog** — the folder, one file per entry, a backlog entry I name is read from and the
-  record's path written back to. Default to `.craftstep/backlog/`; don't infer anything else from
-  the repo — a TODO or roadmap file isn't a backlog.
+  record convention wherever it sits, a folder of records outside the backlog included; with none,
+  default to the backlog's `decisions/`.
+- **backlog** — the folder, as **Where it is** above says: a backlog entry I name is read from it
+  and the record's path written back to it.
 - **docs** — which docs are user-facing: what the system promises its users constrains every
   option. Infer from the docs directory; if none is, treat this as a project with no user docs.
 - **tests** — the tiers that exist and what they cover. Infer by globbing test locations and
@@ -48,8 +52,9 @@ List every fact in one short block, each with the source that settled it.
 
 ## A record I point you at — the revision pass
 
-If $ARGUMENTS names a decision record, read it in full, with any annotations I made in the file,
-and any spike report I named alongside it. Never go looking for either. Then go by its status:
+If my request names a decision record — by path, or by ID as **By ID** above says — read it in
+full, with any annotations I made in the file, and any spike report I named alongside it, by path
+or ID. Never go looking for either. Then go by its status:
 
 - **`accepted`** — it is not revised. Say so and stop: reopening it is a new run, whose record
   names the one it supersedes.
@@ -67,16 +72,17 @@ and any spike report I named alongside it. Never go looking for either. Then go 
 
 ## A backlog entry I point you at
 
-The `backlog` folder holds one file per entry, drafts under `drafts/`, everything else under
-`tasks/`; never run the `backlog` CLI, even where it's installed. If $ARGUMENTS matches the ID or
-title of an entry — check with one grep of `tasks/` and `drafts/` for `^(id|title|status):` — read
-that one entry's file; never read the backlog whole. Remember its ID: step 6 writes back to it.
+If my request matches the ID or title of an entry — check with one grep of `tasks/` and
+`drafts/` for `^(id|title|status):` with file names — read that one entry's file; never read
+the backlog whole. Remember its ID: step 6 writes back to it.
 
-- **A draft** — I'm still clarifying it. Say so and stop: point me at
+- **A draft** (its file is under `drafts/`) — I'm still clarifying it. Say so and stop: point me at
   `/craftstep:backlog move <ID> to Needs design`.
+- **`status: In Progress`** — its spec is written already, so a design comes too late for it. Say
+  so and stop: point me at `/craftstep:plan <ID>` to revise the spec.
 - **`status: Done`** — it's built. Say so and stop.
 - **Its `documentation` already names a record under `decisions`** — the design is done. Say so and
-  stop: point me at `/craftstep:plan <ID>`, or at `/craftstep:design-solution <record path>` while
+  stop: point me at `/craftstep:plan <ID>`, or at `/craftstep:design-solution <record>` while
   that record is `proposed`.
 - **Otherwise the entry is the problem statement.** What it records as settled is a constraint, not
   a question; its open points are where the step 2 interview starts. It was written against the
@@ -205,13 +211,35 @@ reasoning; yours stays in as the alternative it beat.
 
 ## Step 6 — Write the record
 
-Write `NNNN-<short-title>.md` under `decisions`, numbered after the highest existing record. On a
-revision pass, rewrite the record I named instead — same file, same number, never a second record.
+**In the backlog's `decisions/`** — the default — the record is a Backlog.md decision, so the board
+shows it: `decision-<n> - <title>.md`, the title turned into a file name as for documents above,
+and `<n>` the highest `decision-<n>` among the file names in `decisions/` and
+`archive/decisions/`, plus one. It opens with this front matter, `title` single-quoted, a `'`
+inside doubled:
+
+```markdown
+---
+id: decision-<n>
+title: '<title>'
+date: '<YYYY-MM-DD>'
+status: <proposed | accepted>
+---
+```
+
+and each part below but the first is a `## ` heading with the part's name — `## Context` and
+`## Decision` exactly, which the board's decision page shows as its structure.
+
+**Anywhere else**, follow the folder's convention for the file name, numbering and header; with
+none, `NNNN-<short-title>.md`, numbered after the highest existing record.
+
+On a revision pass, rewrite the record I named instead — same file, same number, never a second
+record.
 
 The record is what `/craftstep:plan` reads when I point it at one, so it has to stand on its own:
 
-- **Title, date, status** — `proposed` while step 5 named an untested assumption; `accepted`
-  otherwise. A revision pass sets the date to today.
+- **Title, date, status** — the front matter, in the backlog's `decisions/`. `proposed` while
+  step 5 named an untested assumption; `accepted` otherwise. A revision pass sets the date to
+  today.
 - **Context** — the problem, goals and constraints from step 2, plus the step 1 facts the decision
   rests on, for someone who wasn't in the session. Where a spike report fed the decision, carry
   its question, its answer, how that was measured and what it doesn't show into the record — here
@@ -237,10 +265,10 @@ decision is taken, and the record says what it rests on.
 
 - **`documentation`** — add the record's path, relative to the repo root, as a list item; create
   the field just above `ordinal:` (or at the end of the front matter) if the entry has none.
-- **`status`** — from `Needs design` to `Ready`. Any other status stays as it is.
+- **`status`** — from `Needs design` to `To Do`. Any other status stays as it is.
 - **`ordinal`** — when the status changed: grep `tasks/` again for `^(status|ordinal):` with file
-  names, and take the highest ordinal among the `Ready` entries plus `1000` (`1000` when none has
-  one), so the entry joins the end of the column's ordered entries. `Ready` entries without an
+  names, and take the highest ordinal among the `To Do` entries plus `1000` (`1000` when none has
+  one), so the entry joins the end of the column's ordered entries. `To Do` entries without an
   ordinal still sort after it; leave them. I reorder it on the board if it should come sooner.
 
 The entry gone, or now a draft — say so, and leave the backlog alone. A revision pass keeps the
@@ -250,9 +278,12 @@ Summarize the record here and wait for my review. Close the summary with the nex
 run, each command in a fresh session of its own:
 
 - **`proposed`** — the record is finished by evidence on its assumption. Where only running code
-  can settle it, that is `/craftstep:spike <record path>`, then `/craftstep:design-solution <record
-  path> <report path>`. Where something else can — a sign-off, a vendor's answer — name that
-  check, then `/craftstep:design-solution <record path>` for once I've added its result to the
+  can settle it, that is `/craftstep:spike <record>`, then `/craftstep:design-solution <record>
+  <report>`. Where something else can — a sign-off, a vendor's answer — name that check, then
+  `/craftstep:design-solution <record>` for once I've added its result to the
   record.
 - **`accepted`** — `/craftstep:plan <ID>` when the run started from a backlog entry, so the spec
-  is tied to the entry; `/craftstep:plan <record path>` otherwise.
+  is tied to the entry; `/craftstep:plan <record>` otherwise.
+
+Name a record by its ID where it is in the backlog's `decisions/`, by its path anywhere else, and
+a spike report by its ID.

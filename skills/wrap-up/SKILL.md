@@ -1,8 +1,8 @@
 ---
 name: wrap-up
-description: Close out a feature — move the spec's deferred slices into the backlog, delete, archive or leave the spec on my answer, and draft the commit message. Never commits, pushes or touches code.
-argument-hint: "optional — anything the commit message should mention; blank is fine"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(rm:*), Bash(mv:*), Bash(mkdir:*), Bash(cat:*), Write, Edit, AskUserQuestion
+description: Close out a feature — move the spec's deferred slices into the backlog, close its entry with a final summary, and draft the commit message. Never commits, pushes or touches code.
+argument-hint: "optional — the entry's ID when several are In Progress, and anything the commit message should mention; blank is fine"
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -10,51 +10,44 @@ user-invocable: true
 We are closing out a feature that was planned and implemented. Notes for this run (may be
 empty): $ARGUMENTS
 
-**This skill writes one folder: the `backlog`.** It deletes or moves the spec and the implementation
-log beside it, and only on my answer in step 3. It never touches code, `.claude/project.md` or
-CLAUDE.md, and never commits, pushes or opens a PR. Its scope is this feature: findings documents and
-any other file in the working tree are not its business — don't read, report on or delete them. If
-the run turns up a fact worth recording, propose it once you are done and let me apply it.
+**This skill writes only backlog entries:** new ones for the deferred work, the `dependencies` of
+entries waiting on this feature, and the feature's own entry, which it closes. It deletes nothing,
+never touches code, other files, `.claude/project.md` or CLAUDE.md, and never commits, pushes or
+opens a PR. Its scope is this feature: findings documents and spike reports are not its business —
+don't read, report on or archive them. If the run turns up a fact worth recording, propose it once
+you are done and let me apply it.
 
-## The backlog format
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
 
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
+
 **Entries this skill writes** are tasks, never drafts — leave `drafts/` alone. Each gets a
 `milestone`, and its description starts with the origin line
-`Cut from <the feature it was cut from> (<ID of the entry it implemented>) on <YYYY-MM-DD>.`, naming
-the implemented entry's ID so either end leads to the other; leave out the parenthesis when the
-feature came from no entry. The description must stand alone because the spec it came from will be
-gone, and says why the slice was deferred.
+`Cut from <the feature it was cut from> (<ID of the entry it implemented>) on <YYYY-MM-DD>.`, so
+either end leads to the other. The description must stand alone — `/craftstep:plan` starts from it
+with nothing else — and says why the slice was deferred.
 
 ## Step 0 — Load this project's conventions
 
-Resolve each fact independently; the first source that settles it wins:
-
-1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
-   monorepo).
-2. **`.claude/project.md`**, sections `plans`, `backlog`. A missing file, section or key are all
-   normal.
-3. **The repo itself.**
-
-What each fact is, and how to infer it from the repo:
-
-- **plans** — the file the spec lives in. Default to `.craftstep/spec.md`.
-- **after wrap-up** — what happens to the spec once the feature is closed out: `delete`, `leave`,
-  or `move to <folder>`. In `.claude/project.md` it is the `After wrap-up:` line of the `plans`
-  section. Default to `delete`; don't infer anything else from the repo.
-- **backlog** — the folder deferred work is parked in, one file per entry. Default to
-  `.craftstep/backlog/`; don't infer anything else from the repo — a TODO or roadmap file isn't
-  a backlog.
-
-List the three facts in one short block, each with the source that settled it.
+This skill needs one fact: the **backlog**, as **Where it is** above says. State it, with the
+source that settled it.
 
 ## Step 1 — Take stock
 
-Read the spec once, in full. Nothing at the `plans` path — say so and stop: there is nothing to
-wrap up. Then read the implementation log `/craftstep:implement` may have left beside it — the
-spec's path with `.md` replaced by `.log.md`: the decisions I took during implementation, what the
-runs found, and in **State** why any item is still open.
+Grep `tasks/` once, as **Reading it** above says. The entry to close is the one my notes name by
+ID, else the one in `In Progress`:
+
+- **None in `In Progress`, and none named** — say so and stop: there is nothing to wrap up.
+- **Several, and none named** — ask me which, with AskUserQuestion, naming each by ID and title.
+- **One I named that isn't in `In Progress`** — it isn't a planned feature: say so and stop.
+
+Read its file once, in full: the spec, and the implementation notes `/craftstep:implement` may have
+left — the decisions I took during implementation, what the runs found, and in **State** why any
+item is still open.
 
 Report which work items are marked `[x]` and which are not, with the reason State gives for each
 open one, in one short block. **Unfinished work items are a question, not a stop:** ask me once,
@@ -79,25 +72,20 @@ What goes into the backlog, in this order, each entry given a column and a place
   finished items already put in place. From here on it is a slice like the others.
 - **Every slice under the spec's `Deferred` heading**, in its order.
 
-**The entry this feature implemented** — the spec names it under **Feature** as
-`Backlog entry: <ID> <title>` (a spec that gives only a title: find the entry by title) — has its
-`status` set to `Done`, even if items were deferred or dropped: the parked entries carry what is left.
-Nothing else in its file changes.
-
-**Entries that depend on it wait for the parked work too.** An entry that depends on the implemented
-one waited for the whole feature, and the work parked here is part of it — but `/craftstep:plan next`
-counts a dependency met once its `status` is `Done`. So every entry in `tasks/` that depends on the
-implemented entry must also depend on each entry this run parked: append their IDs to its
-`dependencies`, skipping any it already lists. Find them with one
+**Entries that depend on this feature's entry wait for the parked work too.** An entry that depends
+on it waited for the whole feature, and the work parked here is part of it — but
+`/craftstep:plan next` counts a dependency met once its `status` is `Done`, which step 3 sets. So
+every entry in `tasks/` that depends on this feature's entry must also depend on each entry this run
+parked: append their IDs to its `dependencies`, skipping any it already lists. Find them with one
 grep of `tasks/` for the ID as a list item (`^\s*- <ID>\s*$`), then read each match's front matter to
 confirm the line is under `dependencies:`. Leave entries in `Done` alone, and drafts too, but name
 any draft that lists it in the report. Nothing else in those files changes.
 
-**Read the backlog's shape** with one grep of `tasks/`, as **Reading it** above says. An entry
-with the same title as one you are adding is updated, not duplicated; it keeps its column and place.
+**An entry with the same title as one you are adding** is updated, not duplicated; it keeps its
+column and place.
 
 **The column:** `Needs design` where the spec says the slice's approach still has to be designed;
-otherwise `Ready`.
+otherwise `To Do`.
 
 **The place** in that column, by the first rule that applies:
 
@@ -113,45 +101,34 @@ Carry each slice across as the spec states it; don't re-scope, merge or improve 
 thin to plan from is completed from the rest of the spec — its **Feature**, **Approach** and
 **Rejected alternatives** — never from guesswork: what the spec doesn't say goes in as an open point
 for the planning interview. A logged decision or finding that bears on an entry goes into it as
-settled, with its date, since the log goes with the spec.
+settled, with its date.
 
-Nothing deferred and no entry to mark done — say so and leave the backlog alone.
+Nothing deferred — say so, and change no other entry.
 
-## Step 3 — Clear the spec
+## Step 3 — Close the entry
 
-The spec and its log are the only files this skill may delete or move, and the log always gets the
-spec's answer. Check whether git tracks each (`git ls-files --error-unmatch <path>`), then ask me
-with AskUserQuestion: **delete**, **leave**, or **move** — to the recorded folder if
-`after wrap-up` names one; otherwise I type the folder. Say in the question itself whether git
-tracks each.
+**Only once step 2's entries are in the backlog** — check with a grep on their titles first. Then
+change two things in the feature's entry, even if items were deferred or dropped — the parked
+entries carry what is left:
 
-**`after wrap-up` settles which option you recommend and list first, never whether you ask.**
-Unset, that is *delete*. One case overrides it: recommend *leave* when the spec has unfinished
-work items that I did not drop and step 2 did not park, and say why.
+- **`status`** — `Done`.
+- **The final summary** — added as the format above says: what was built, in two or three sentences
+  drawn from **Feature** and **Approach**; each logged decision that changed what was built; the
+  work items dropped; and the entries parked, by ID and title. Under 120 words.
 
-Act only on my answer:
-
-- **Delete** — with `rm`.
-- **Move** — into the folder, as `<YYYY-MM-DD>-<feature title in kebab-case>.md`, since every spec
-  leaves the same path; the log under the same name ending `.log.md`. Create the folder if it isn't
-  there. Never overwrite a file already in it: ask me for another name.
-- **Leave** — touch nothing.
-
-**Neither file is deleted or moved before step 2's entries are in the backlog** — check with a
-grep on their titles first. Where git tracks one, leave the deletion or move unstaged for me to
-commit.
+Nothing else in it changes: the description, the spec and the log stay as they are, as the record
+of what was planned and decided.
 
 ## Step 4 — Report, then the commit message
 
 Your final message of the run, in two parts.
 
-**The report**, under 150 words: backlog entries added, updated and marked done, by ID and title,
-with the column each new one went to; the entries whose dependencies gained the new entries, and any
-draft that depends on the implemented entry; whether the spec and its log were deleted, moved or left;
-the work items dropped; any work item that was neither finished, parked nor dropped;
-any fact in `.claude/project.md` or CLAUDE.md worth adding, changing or removing — one this run found
-missing, wrong or out of date. Then the next step, if the backlog holds one: `/craftstep:plan next`, in a
-fresh session.
+**The report**, under 150 words: backlog entries added, updated and closed, by ID and title, with the
+column each new one went to; the entries whose dependencies gained the new entries, and any draft
+that depends on the closed entry; the work items dropped; any work item that was neither finished,
+parked nor dropped; any fact in `.claude/project.md` or CLAUDE.md worth adding, changing or
+removing — one this run found missing, wrong or out of date. Then the next step, if the backlog
+holds one: `/craftstep:plan next`, in a fresh session.
 
 **The commit message**, in a fenced block, as the last thing in the message — outside the 150
 words. Draft it now, not earlier: text printed between tool calls, or just before a question, may
@@ -160,8 +137,7 @@ never reach me, so this is the only place it appears and nothing follows it.
 - **Convention first.** Where CLAUDE.md states a commit convention, follow it. Otherwise take the
   style from `git log --oneline -n 10`.
 - **Content** — a subject line for what the change does, then a body with the why, drawn from the
-  spec's **Feature** and **Approach** as you read them in step 1 (the spec may be gone by now), plus
-  each logged decision that changed what was built, the work items dropped, and what $ARGUMENTS
-  asked for.
+  spec's **Feature** and **Approach** as you read them in step 1, plus each logged decision that
+  changed what was built, the work items dropped, and what my notes asked for.
 - **Claim only what you saw.** The spec says what was planned, not what was proven in this session:
   don't write "all tests pass" or "meets the acceptance criteria" unless my notes say so.

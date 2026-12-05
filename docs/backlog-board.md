@@ -1,11 +1,12 @@
 # Backlog board
 
-The backlog is a folder in the file format of
+The [backlog folder](backlog-folder.md) is in the file format of
 [Backlog.md](https://github.com/MrLesk/Backlog.md), a task manager with a
-kanban board. That lets you manage it on a board instead of in files. It is
-optional: the skills read and write the files themselves and never need
-Backlog.md. What the files hold is covered in
-[Working files](working-files.md#the-backlog).
+kanban board. That lets you follow everything the skills write on a board:
+entries in their columns, a feature's spec and log on its task page, findings
+documents and spike reports on the Documents page, decision records on the
+Decisions page. It is optional: the skills read and write the files themselves
+and never need Backlog.md.
 
 ## Setting it up
 
@@ -14,37 +15,39 @@ Backlog.md. What the files hold is covered in
 | Viewer | What you need |
 |---|---|
 | **Web board** (`backlog browser`) and **terminal board** (`backlog board`) | The Backlog.md CLI: `npm i -g backlog.md`, `bun add -g backlog.md`, `brew install backlog-md` or Nix. Without installing: `npx backlog.md browser`, which needs Node.js. |
-| **VS Code** | The community extension [Backlog.md for VS Code](https://marketplace.visualstudio.com/items?itemName=ysamlan.vscode-backlog-md), VS Code 1.110 or later. It reads the files itself and needs the CLI only for extras. |
+| **VS Code** | The community extension [Backlog.md for VS Code](https://marketplace.visualstudio.com/items?itemName=ysamlan.vscode-backlog-md), VS Code 1.110 or later. It reads the files itself, needs the CLI only for extras, and looks for a `backlog/` folder. |
 
-### 2. Point it at the backlog
+### 2. Set the columns
 
-Backlog.md looks for a `backlog/` folder at the repo root. craftstep keeps the
-backlog under `.craftstep/`, so add a `backlog.config.yml` at the repo root:
+Backlog.md reads its settings from a `config.yml` in the backlog folder. Add
+`backlog/config.yml`:
 
 ```yaml
 project_name: "<your project>"
-backlog_directory: ".craftstep/backlog"
-statuses: ["Needs design", "Later", "Ready", "Done"]
-default_status: "Ready"
+statuses: ["Needs design", "Later", "To Do", "In Progress", "Done"]
 check_active_branches: false
 remote_operations: false
 ```
 
-- **`project_name`** is required: without it, Backlog.md ignores the file.
-- **`backlog_directory`** is the folder your
-  [`backlog`](configuration.md#projectmd) setting names.
-- **`statuses`** are the board's columns. The skills depend on these four
-  names: don't rename them.
-- **`default_status`** is where an entry created or promoted on the board
-  lands. `Ready` matches `/craftstep:backlog add`, which puts an entry there
-  unless you say its approach still has to be designed. If it does, move it to
-  `Needs design`; if it isn't to be planned yet, to `Later`.
+- **`statuses`** are the board's columns. The skills depend on these five
+  names: don't rename them, and keep `Done` last — Backlog.md takes the last
+  column for done, dependencies included. The board shows no column for a
+  status it doesn't list, so an entry in a missing one drops off the board.
+- **New tasks** created or promoted on the board land in `To Do`, Backlog.md's
+  default — the column `/craftstep:backlog add` uses too. If an entry's
+  approach still has to be designed, move it to `Needs design`; if it isn't to
+  be planned yet, to `Later`.
 - **`check_active_branches`** and **`remote_operations`** keep the board on
   your current checkout, which is what the skills see. Left on, the board
   shows task states from other branches and runs `git fetch`.
 
+A backlog folder anywhere but `backlog/` or `.backlog/` — one you set in
+[`backlog`](configuration.md#projectmd) — also needs a `backlog.config.yml` at
+the repo root, naming it as `backlog_directory`, with a `project_name`:
+Backlog.md ignores that file without one.
+
 The first time the board starts, Backlog.md writes its remaining defaults into
-this file — `task_prefix: "task"`, the port, and so on. Keep them, keep
+the config — `task_prefix: "task"`, the port, and so on. Keep them, keep
 `task_prefix` at `task`, and commit the file.
 
 ### 3. Don't run `backlog init`
@@ -73,43 +76,54 @@ there's nothing to reload or sync.
 
 | You want to | On the board | With a skill |
 |---|---|---|
-| Plan the next entry | — | `/craftstep:plan next` takes the first entry in `Ready` whose dependencies are done |
+| Plan the next entry | — | `/craftstep:plan next` takes the first entry in `To Do` whose dependencies are done, writes its spec into it and moves it to `In Progress` |
+| Review a spec | Open the task: its Acceptance Criteria and Implementation Plan | `/craftstep:plan <ID>` works your edits and comments in |
+| See how far implementation got | The ring on the card counts the acceptance criteria proven so far | `/craftstep:implement` ticks them |
+| Close a feature | — | `/craftstep:wrap-up` parks its deferred slices and moves it to `Done` |
 | Change priorities | Drag a card within its column | `/craftstep:backlog move <entry> to <position>`, e.g. `to the top` |
 | Move an entry to another column | Drag its card there | `/craftstep:backlog move <entry> to <column>` |
 | Park an idea you haven't thought through | New draft, on the Drafts page | `/craftstep:backlog add` and pick Draft |
-| Make a draft plannable | Promote it; it lands in `default_status` | `/craftstep:backlog move <draft> to Ready` |
+| Make a draft plannable | Promote it; it lands in `To Do` | `/craftstep:backlog move <draft> to To Do` |
 | Hold back an entry that's ready to plan | Drag it to `Later` | `/craftstep:backlog move <entry> to Later` |
-| Add an entry | New task; it lands in `default_status` | `/craftstep:backlog add`, which interviews you first |
+| Add an entry | New task; it lands in `To Do` | `/craftstep:backlog add`, which interviews you first |
 | Archive an entry | Archive it | `/craftstep:backlog archive <entry>`, which names the entries depending on it and archives it once you confirm |
 | Delete an entry | — | `/craftstep:backlog drop <entry>`, which names the entries depending on it and deletes it once you confirm |
-| Design an entry's approach | — | `/craftstep:design-solution <ID>` links the record and moves it to `Ready` |
-| Clear out done entries | Archive them, or run `backlog cleanup` in a terminal | — (`/craftstep:wrap-up` only marks them done) |
+| Design an entry's approach | — | `/craftstep:design-solution <ID>` links the record and moves it to `To Do` |
+| Read findings and spike reports | The Documents page | — |
+| Read decision records | The Decisions page | — |
+| Clear out done entries and old documents | Archive them, or run `backlog cleanup` in a terminal for done entries | — (`/craftstep:wrap-up` only marks entries done) |
 
 Some things to know:
 
+- **`In Progress` belongs to the skills.** An entry gets there when
+  `/craftstep:plan` writes its spec into it, and leaves for `Done` through
+  `/craftstep:wrap-up`. Dragging a card into `In Progress` gives
+  `/craftstep:implement` nothing to work from, and dragging it straight to
+  `Done` skips the wrap-up.
 - **Promoting a draft gives it a new ID** — `DRAFT-3` becomes, say, `TASK-14`.
   That's why nothing can depend on a draft.
 - **Group the board by milestone** to see the slices `/craftstep:wrap-up` cut
-  from each feature. "No milestone" holds the entries you added yourself.
+  from each feature. "No milestone" holds the entries you added or planned
+  directly.
 - **Edit an entry's text freely** on its task page. When `/craftstep:plan`
   plans from an entry it reads all of it, so acceptance criteria or notes you
-  add there count. Feel free to populate the fields that the skills doesn't
-  use — like priority, labels, or assignees.
+  add there count. When you edit a spec, keep each acceptance criterion on one
+  line; comments such as `<!-- Is this correct? -->` survive the board. Feel free to populate the fields the skills don't use — like priority,
+  labels, or assignees.
+- **Retitling renames the file.** The skills find entries, documents and
+  decision records by their front matter, so nothing they do breaks — but an
+  entry's `documentation` holds a decision record's path: update it after you
+  retitle the record.
 - **A task created on the board** lacks the line about where it came from that
   the skills write. That's fine; nothing depends on it.
 
 ## What it doesn't do here
 
-- **Decisions and documents.** Backlog.md has its own, but craftstep's decision
-  records stay under your [`decisions`](configuration.md#projectmd) folder.
-  The board creates empty `decisions/`, `docs/` and `milestones/` folders
-  inside the backlog; git ignores empty folders, so they never show up in a
-  commit.
-- **Keeping IDs unique across branches.** The skills number new entries from
-  the files in the current checkout. Two branches that each add an entry can
-  both use `TASK-13`. After merging, `backlog doctor` shows such pairs and
-  `backlog doctor --fix` gives one of them a new ID. Check what depends on it
-  afterwards.
+- **Keeping IDs unique across branches.** The skills number new entries,
+  documents and decision records from the files in the current checkout. Two
+  branches that each add one can both use `TASK-13`. After merging,
+  `backlog doctor` shows such pairs, and `backlog doctor --fix` gives a
+  duplicate task a new ID. Check what depends on it afterwards.
 
 Tested with Backlog.md 1.57.4. The VS Code extension wasn't tested with
 craftstep.

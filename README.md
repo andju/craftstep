@@ -44,7 +44,7 @@ To update, run `/plugin marketplace update craftstep`.
 ```
 
 drafts a `.claude/project.md` with the facts the skills would otherwise infer —
-spec location, test commands, test layout — and asks you to accept each one.
+test commands, test layout, where decision records go — and asks you to accept each one.
 Skip it and the skills infer those facts and print them before acting on them.
 See [Configuration](docs/configuration.md).
 
@@ -62,12 +62,12 @@ Pick the path that fits the change:
 | **Park a feature for later** | `backlog add` |
 
 Every step hands over through a file, not a context window, so each one can
-start in a fresh session. Those files are grouped in `.craftstep/` at the repo
-root — see [Working files](docs/working-files.md) for what each one holds and
-what to commit.
-
-The backlog uses [Backlog.md](https://github.com/MrLesk/Backlog.md)'s
-file format, so you can manage it on a kanban board if you like — see
+start in a fresh session. Those files all live in one backlog folder,
+`backlog/` at the repo root, in [Backlog.md](https://github.com/MrLesk/Backlog.md)'s
+file format: a feature's spec and implementation log sit in its backlog entry,
+next to the review findings, spike reports and decision records. See
+[The backlog folder](docs/backlog-folder.md) for what each file holds and what
+to commit. You can follow all of it on a kanban board if you like — see
 [Backlog board](docs/backlog-board.md); the skills don't need it.
 
 ### A feature, end to end
@@ -75,11 +75,12 @@ file format, so you can manage it on a kanban board if you like — see
 Optionally, start on a feature branch: it keeps the spec, the review findings
 and the half-finished code off `main` until you're happy with all three.
 
-1. **Plan.** Describe the feature; it interviews you and writes a spec.
+1. **Plan.** Describe the feature; it interviews you and writes a spec into
+   the feature's backlog entry, which moves to `In Progress`.
    ```
    /craftstep:plan Add user authentication with OAuth
    ```
-2. **Review the spec.** Read it, comment where it's wrong
+2. **Review the spec.** Read it in the entry, comment where it's wrong
    (`<!-- Is this correct? -->`), and ask Claude to work your comments in.
    This is the cheapest point to change your mind.
 3. **Implement**, in a fresh session. It works one item at a time, verifies
@@ -97,8 +98,8 @@ and the half-finished code off `main` until you're happy with all three.
    ```
    /craftstep:fix
    ```
-6. **Wrap up.** Parks deferred work in the backlog, asks what to do with the
-   spec, and drafts a commit message.
+6. **Wrap up.** Parks deferred work in the backlog, closes the entry with a
+   summary, and drafts a commit message.
    ```
    /craftstep:wrap-up
    ```
@@ -110,12 +111,12 @@ and the half-finished code off `main` until you're happy with all three.
 | [`setup`](docs/steps.md#setup) | `.claude/project.md` | Haiku |
 | [`design-solution <problem>`](docs/steps.md#design-solution) | a decision record | Opus, or Fable for a one-way door (xhigh) |
 | [`spike <question>`](docs/steps.md#spike) | a spike report | Sonnet, or Opus (medium) |
-| [`plan <feature>`](docs/steps.md#plan) | a spec | Opus (xhigh) |
-| [`implement`](docs/steps.md#implement) | code gated and checked against the spec; a log of what you decided | Opus (high–xhigh) |
+| [`plan <feature>`](docs/steps.md#plan) | a spec, in the feature's backlog entry | Opus (xhigh) |
+| [`implement`](docs/steps.md#implement) | code gated and checked against the spec; a log of what you decided, in the entry | Opus (high–xhigh) |
 | [`review-code <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh) |
 | [`review-tests <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh–max) |
 | [`fix [finding]`](docs/steps.md#fix) | the fix, ticked off in the checklist | Opus (high) |
-| [`wrap-up`](docs/steps.md#wrap-up) | deferred work in the backlog; a commit message | Sonnet |
+| [`wrap-up`](docs/steps.md#wrap-up) | deferred work in the backlog; the entry closed; a commit message | Sonnet |
 | [`backlog add\|move\|archive\|drop`](docs/steps.md#backlog) | an entry in the backlog | Sonnet |
 | [`diagnose <symptom>`](docs/steps.md#diagnose) | a finding for `fix` | Opus (high–xhigh) |
 

@@ -1,7 +1,7 @@
 ---
 name: fix
 description: Work one finding off a review's checklist — the one I name, or the next open one — by checking it against the code, deciding the fix, and ticking it off. Larger fixes go to a subagent.
-argument-hint: 'finding — e.g. code-003, test-007; blank picks the next open one; add "ask" or "no-ask" to force or skip my confirmation'
+argument-hint: 'finding — e.g. code-003, test-007, or doc-7 003 in an older document; blank picks the next open one; add "ask" or "no-ask" to force or skip my confirmation'
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, AskUserQuestion, Agent(finding-fixer), SendMessage
 disable-model-invocation: true
 user-invocable: true
@@ -14,12 +14,22 @@ next open one): $ARGUMENTS
 **The finding is a claim, not a fact.** It was written from one read of the code by a session that
 never checked it afterwards. Step 2 checks it — yours, in this session, and never delegated.
 
-**This skill edits code, and one line of the findings document per finding: its checklist entry.**
+**This skill edits code, and one line of a findings document per finding: its checklist entry.**
 It never edits anything else in that document, `.claude/project.md` or CLAUDE.md, and never commits.
 If the run turns up a fact worth recording, propose it once you are done and let me apply it.
 
+**The code cites decision records, nothing else.** In what this run writes into the repo — code
+comments, docstrings, test names and descriptions, docs — never refer to the finding, its findings
+document, a backlog entry or a spike report: not by ID, path or title. I may delete any of them at
+any time, and a reference to one is left pointing at nothing. Whatever a reader needs from the
+finding goes into the comment or test itself, in its own words.
+
 **The working tree may hold my uncommitted work** — often the very changes that were reviewed.
 Never `git stash`, `restore`, `checkout`, `reset` or `clean`; an edit is undone with another edit.
+
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 ## The findings format
 
@@ -30,9 +40,10 @@ read. You are the fixer it names.
 
 ## Step 0 — This project's conventions, resolved when the brief needs them
 
-**Resolve nothing yet.** Steps 1 and 2 need no project fact: a run that finds no document, or
-closes its finding as already gone or not a defect, never resolves one. When step 3 writes the
-brief, resolve each fact independently; the first source that settles it wins:
+**Resolve only the `backlog` now** — as **Where it is** above says, stated with its source: step 1
+looks for the findings documents in it. Step 2 needs no project fact, so a run that finds no
+document, or closes its finding as already gone or not a defect, resolves nothing else. When step 3
+writes the brief, resolve each fact independently; the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
    monorepo).
@@ -50,6 +61,10 @@ What each fact feeds, and how to infer it from the repo:
 
 ## Step 1 — Pick the finding
 
+**Find the documents** with one grep of the backlog's `docs/findings/` for `^title:`, with file
+names. For each kind the format above names, the newest document — the highest `doc-<n>` — is
+the one this run works; an older one only when I name it.
+
 **Never read a findings document whole.** Work it with greps and ranged reads:
 
 - **The checklist** — the open lines: `grep -n "^- \[ \]"`.
@@ -65,19 +80,21 @@ Step 5 marks the checklist; what each state means:
 | `- [x] … — not a defect: closed by you` | refuted by me | no — closed |
 | `- [ ] … — needs you: <question>` | waits on a decision of mine | no — open until I name it |
 
-- **Named** — `code-003`, `test-7`, `bug-001`, or a bare `003` where only one document has an `003` (more
-  than one has — ask which). Closed — say so and stop. A `needs you` I name again comes with my decision, in
-  $ARGUMENTS or in answer to its question asked again. Its `Apply` waits on a finding that is
+- **Named** — `code-003`, `test-7`, `bug-001`, in the newest document of that kind; a bare `003`
+  where only one newest document has an `003` (more than one has — ask which); or a document's ID
+  and a number, `doc-7 003`, in that document, whatever its age. Closed — say so and stop. A
+  `needs you` I name again comes with my decision, in my request or in answer to its question
+  asked again. Its `Apply` waits on a finding that is
   still open — say which, and ask whether to go ahead anyway.
-- **Blank** — the first unmarked open line whose finding's `Apply` doesn't wait on one that is
-  still open; a closed one, `not a defect` included, no longer blocks. With several documents present, every `bug-` finding comes first, then every `code-`, then
-  `test-`, so tests are written against the code as fixed. Nothing left — say so, list each `needs you` with its
-  question, and stop.
+- **Blank** — the first unmarked open line, in the newest documents, whose finding's `Apply`
+  doesn't wait on one that is still open; a closed one, `not a defect` included, no longer blocks.
+  With several kinds present, every `bug-` finding comes first, then every `code-`, then
+  `test-`, so tests are written against the code as fixed. Nothing left — say so, list each
+  `needs you` with its question, and stop.
 - **`Apply: together with NNN`** — one fix with NNN: check both, brief both as one, tick both.
 
-No findings document — none of those the format above names is in `.craftstep/` — say so and
-stop. A checklist line
-with no `### NNN` section means the review didn't finish writing — say so and stop.
+No findings document in `docs/findings/` — say so and stop. A checklist line with no `### NNN`
+section means the review didn't finish writing — say so and stop.
 
 ## Step 2 — Check the finding before anything changes
 
@@ -135,7 +152,7 @@ Follow the finding's **Direction**. Where it leaves a choice open, make it, and 
 
 **Ask me before applying when the brief decides something the Direction didn't** — a public name or
 signature, an error-handling policy, behaviour a caller or user can observe, a file outside the
-`Sites`. Always ask when $ARGUMENTS says `ask`; never when it says `no-ask`. Name the decision the
+`Sites`. Always ask when my request says `ask`; never when it says `no-ask`. Name the decision the
 brief makes, and offer: apply it, apply it with my change, leave it open (`needs you`), or close it
 (`not a defect`). Otherwise go ahead without asking — the diff is mine to read before I commit.
 
@@ -174,8 +191,8 @@ Never take "done" from the subagent's report, nor from your own edit:
 
 - **Read the fix's diff** — `git diff <baseline>`, plus the files new in `git status --porcelain`
   since the baseline and any others the report lists. A file already untracked at the baseline
-  shows in neither: read the edited region itself, by ranged read. It touches what `FIX` and `TEST FIRST` name,
-  and nothing `DON'T` forbids.
+  shows in neither: read the edited region itself, by ranged read. It touches what `FIX` and
+  `TEST FIRST` name, and nothing `DON'T` forbids.
 - **Run `VERIFY` yourself** and read the output — the brief's commands, not the project's full
   gate. For a new test of working behaviour, read the report's run with the behaviour broken
   against the test's assertions: one that can't fail is a failure here.

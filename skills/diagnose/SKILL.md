@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Diagnose a bug I describe — reproduce it, find the root cause, and write it up as one finding in .craftstep/bug-findings.md for /craftstep:fix. Never fixes it and never edits code.
+description: Diagnose a bug I describe — reproduce it, find the root cause, and write it up as one finding in the backlog's bug findings document for /craftstep:fix. Never fixes it and never edits code.
 argument-hint: "the symptom — an error, a failing test, steps to reproduce; blank asks"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion
 disable-model-invocation: true
@@ -10,13 +10,17 @@ user-invocable: true
 We are diagnosing a bug, not fixing it (if that's empty, ask what goes wrong before anything
 else): $ARGUMENTS
 
-**This skill writes one file: `.craftstep/bug-findings.md`.** It never edits code, tests or config — not to
-fix, and not to instrument: a probe is a command you run, and it leaves nothing on disk. It never
-touches `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording, propose it
-once you are done and let me apply it.
+**This skill writes one file: the bug findings document in the backlog.** It never edits code,
+tests or config — not to fix, and not to instrument: a probe is a command you run, and it leaves
+nothing on disk. It never touches `.claude/project.md` or CLAUDE.md. If the run turns up a fact
+worth recording, propose it once you are done and let me apply it.
 
 **The working tree may hold my uncommitted work.** Never `git stash`, `restore`, `checkout`,
 `reset`, `clean` or `bisect`. History is read with `git log`, `git blame` and `git show`.
+
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 ## The findings format
 
@@ -28,12 +32,13 @@ Resolve each fact independently; the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
    monorepo).
-2. **`.claude/project.md`**, sections `commands`, `tests`. A missing file, section or key are all
-   normal.
+2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`. A missing file, section or key
+   are all normal.
 3. **The repo itself** — manifest scripts, CI, existing test layout.
 
 What each fact is, and how to infer it from the repo:
 
+- **backlog** — the folder the finding is written to, as **Where it is** above says.
 - **commands** — how to run the thing that fails: a test tier, the build, the app. Infer from
   manifest scripts and CI.
 - **tests** — how test files are named, to find the tests around the failing code and to say which
@@ -81,12 +86,13 @@ it was never meant to be: write no finding. Step 5 reports what it is and what w
 
 ## Step 4 — Write the finding
 
-`.craftstep/bug-findings.md`, under the repo root (`git rev-parse --show-toplevel`). The file collects bugs across
-runs, so it may already exist — **never read it whole**:
+Into the newest bug findings document in the backlog's `docs/findings/` — grep that folder once
+for `^title:` with file names, and take the highest `doc-<n>` titled `Bug findings`. It collects
+bugs across runs until I archive or delete it — **never read it whole**:
 
 - **It exists** — grep `^### ` for the highest number; this finding is the next. Add its checklist
   line after the last line matching `^- \[`, and its section at the end of the file, with Edit.
-- **It doesn't** — write it with the header below.
+- **There is none** — start a new document, titled `Bug findings`, with the header below.
 
 **Write what only this run knows, and stop there** — as the format above says. What is this skill's
 own:

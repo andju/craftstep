@@ -1,84 +1,95 @@
 ---
 name: implement
 description: Implement an agreed spec — one work item at a time, verifying each, stopping when the codebase contradicts the plan.
-argument-hint: "optional — which work items; blank implements all of it"
+argument-hint: "optional — the entry's ID when several are In Progress, and which work items; blank implements all of it"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion, Agent(spec-implementer), SendMessage
 disable-model-invocation: true
 user-invocable: true
 ---
 
-We are implementing a spec that `/craftstep:plan` wrote and I reviewed. Scope for this run
-(if that's empty, implement the whole spec): $ARGUMENTS
+We are implementing a spec that `/craftstep:plan` wrote into a backlog entry and I reviewed.
+Scope for this run (if that's empty, implement the whole spec): $ARGUMENTS
 
 You are the orchestrator, running in my session, and **every step in this file is yours**.
 The implementation is not: the spec's work items, and the tests and docs that go with them,
 belong to the `spec-implementer` subagent. They are always delegated. Nothing is committed
-unless I ask. **The one file you write yourself is the implementation log** — never the spec,
-`.claude/project.md` or CLAUDE.md.
+unless I ask. **What you write yourself is the entry's implementation notes — the log — and its
+acceptance criteria's boxes**: never the rest of the entry, other entries, `.claude/project.md` or
+CLAUDE.md.
 
 **Stopping rule.** Anywhere below, "stop and ask" means: report what you found, ask me, and
 wait. Never improvise around it, re-scope an item to dodge it, or duplicate code to route
 around it.
 
+## The planned entry
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
+
 ## The implementation log
 
-What I decide during a run has to outlast the session. It goes into a file beside the spec —
-the spec's path with `.md` replaced by `.log.md` — which every later run reads. The spec itself
-stays as I agreed it.
+What I decide during a run has to outlast the session. It goes into the entry's implementation
+notes, which every later run reads. The spec itself stays as I agreed it.
 
 ````markdown
-# Implementation log: <the spec's feature title>
+Kept by `/craftstep:implement`. Each decision is the developer's and amends the spec on the point
+it names.
 
-Kept by `/craftstep:implement`, cleared with the spec by `/craftstep:wrap-up`. Each decision is
-the developer's and amends the spec on the point it names.
-
-## Decisions
+### Decisions
 
 1. **<what it settles>** · <YYYY-MM-DD> · item <n>
    <The question as it was put.> → <My answer.> <Where it departs from the spec: the spec's
    wording, quoted, and what holds instead.>
 
-## Findings
+### Findings
 
 - <YYYY-MM-DD> · item <n> — <what the spec got wrong or left unstated, and what holds instead>
 
-## State
+### State
 
 <YYYY-MM-DD> — <done | stopped to ask | resumed | fix rounds spent>
 - Item <n>: <waiting on: the question | resumed on decision <k> | not started | failing: the command>
 ````
 
-Write it at three moments, creating it at the first:
+Write it at three moments, adding the section at the first:
 
 - **When you stop and ask** — rewrite **State** first, the question in it, so a session I end
   without answering still leaves the question behind.
 - **When I answer** — append the answer to **Decisions**, then rewrite **State** so the item no
   longer waits on the question, both before acting on it. A State still showing an answered
-  question is stale. Also log an instruction in $ARGUMENTS as a decision when it goes beyond
+  question is stale. Also log an instruction in the scope as a decision when it goes beyond
   choosing items and the spec doesn't settle it: a constraint, an approval, a departure. Never
   edit a recorded decision; a reversal is a new one that names the one it replaces.
 - **Before the report** — append to **Findings** each small correction from this run that a later
   run would otherwise rediscover (a command the spec got wrong, a tool's quirk, a failure expected
   until a later item lands), once you have confirmed it yourself. Then rewrite **State**. A run
-  with nothing to record creates no log.
+  with nothing to record adds no notes.
 
 ## Step 0 — Load this project's conventions, then check the spec is dispatchable
 
-**Settle `plans` first, and check the spec is there.** If nothing is at that path, stop and say
-so before resolving anything else. Don't write a spec yourself, and don't implement from my
-request alone.
+**Find the entry first, and check it holds a spec.** Settle `backlog` as **Where it is** above
+says and state it with its source, then grep `tasks/` once for `^(id|title|status):` with file
+names. The entry is the one the scope names by ID or title, else the one in `In Progress`:
+
+- **None in `In Progress`, and none named** — nothing is planned: say so and stop, pointing me at
+  `/craftstep:plan`.
+- **Several, and none named** — ask me which, with AskUserQuestion, naming each by ID and title.
+- **One I named that isn't in `In Progress`**, or an entry without an implementation plan — it has
+  no spec to implement: say so and stop.
+
+Don't write a spec yourself, and don't implement from my request alone.
 
 Then resolve each fact independently, taking the first source that settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it
    isn't. Subagents and non-root packages in a monorepo don't always have it.
-2. **`.claude/project.md`**, sections `plans`, `commands`, `tests`, `docs`. A missing
+2. **`.claude/project.md`**, sections `commands`, `tests`, `docs`. A missing
    file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
 
 What each fact does here, who uses it, and how to infer it from the repo:
 
-- **plans** — the file the spec lives in. Default to `.craftstep/spec.md`.
 - **commands** — each test tier plus the project's own gate: lint, types, build. **The gate
   is yours, at Step 2.** The spec names an exact command per work item and per test, so the
   tier commands go down only as a fallback for where it failed to. Infer from the package
@@ -96,19 +107,19 @@ List every fact in one short block, each with the source that settled it.
 **Then check the spec, before you dispatch.** These are preconditions of dispatching, not
 work items: failing one here is a stop in front of me rather than a wasted round-trip.
 
-- Confirm **$ARGUMENTS is covered by the spec.** Don't dispatch work the spec doesn't
-  contain.
-- Read the **Acceptance criteria** and the **Work items** now, and note which items are
+- Confirm **the scope is covered by the spec** — the work items it names, the entry aside.
+  Don't dispatch work the spec doesn't contain.
+- Read the entry's **acceptance criteria** and **work items** now, and note which items are
   already marked — an item written `1. [x]` rather than `1. [ ]` is one the spec already
   counts as finished, so any of those mean this is a resumed run: say which. Step 2 proves
-  the criteria from this file rather than from the subagent's report, and what you read here
+  the criteria from the entry rather than from the subagent's report, and what you read here
   is what it proves them against — reading them before the dispatch is what makes them
   *the criteria I am holding you to*.
-- **Read the implementation log, if there is one**, in full. A title naming another feature
-  means a leftover: stop and ask. Say how many decisions and findings it holds and what State
-  the last run left; the spec's markers, not State, say which items are done. Its decisions are
-  given: never ask about one again, and read the spec, criteria included, as they amend it. If
-  State shows an item in scope still waiting on a question, and no later decision answers it,
+- **Read the implementation notes, if there are any**, in full. Say how many decisions and
+  findings the log holds and what State the last run left; the spec's markers, not State, say
+  which items are done. Its decisions are given: never ask about one again, and read the spec,
+  criteria included, as they amend it. If State shows an item in scope still waiting on a
+  question, and no later decision answers it,
   stop and ask before you dispatch.
 
 ## Step 1 — Dispatch the implementation
@@ -119,8 +130,7 @@ its result and nothing else can usefully happen meanwhile.
 **The spec is the interface.** Its steps are in its own file and it reads the spec from disk
 itself, so the prompt carries only what neither of those holds:
 
-- **The spec path** and **the scope** from $ARGUMENTS.
-- **The log path**, when there is a log.
+- **The entry's path** and **the scope**.
 - **The `tests` fact** — where a file of each tier goes and what shape it takes. Mark it read
   or inferred.
 - **The tier commands from `commands`, named as a fallback only** — for a work item or a test
@@ -147,14 +157,14 @@ can't demonstrate is not met, however finished the code looks. The criteria incl
 *not* change; those get evidence too. A criterion a logged decision amends is proven as
 amended, naming the decision.
 
-**On a partial run, scope the proof.** Where $ARGUMENTS or the spec's markers left work items
+**On a partial run, scope the proof.** Where the scope or the spec's markers left work items
 outside this run, a criterion resting on one of them is outstanding, not failed: name it, name
 the items it waits on, and don't send it to the fix loop. Every criterion the dispatched items
 do reach still gets its evidence.
 
 ### The fix loop — a standing rule, not a one-time step
 
-When the gate or a criterion fails, you may send it back. These hold for every round:
+When the gate, a criterion or the citation check fails, you may send it back. These hold for every round:
 
 - **At most two rounds.** Still failing after the second, stop and ask.
 - **Resume the same `spec-implementer`** so it keeps its context.
@@ -167,6 +177,14 @@ When the gate or a criterion fails, you may send it back. These hold for every r
   change" criteria are where it lands.
 - **Never accept "fixed" from the subagent's summary.** Re-derive it: run the commands
   yourself and read the output.
+
+### Tick the criteria
+
+Do this once the proof is settled: straight after Step 2 when nothing failed, after the last fix
+round otherwise, and, when the loop runs out, before you stop to ask, so the entry keeps what was
+proven even if I never answer. In the entry, tick `- [x]` each criterion this run proved and untick
+`- [ ]` each one it found failing. Leave every other box as it was: an outstanding criterion keeps
+what an earlier run gave it. Nothing else on its line changes.
 
 ### The report
 

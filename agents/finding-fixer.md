@@ -35,6 +35,14 @@ out to need a file it doesn't name.
 It may hold uncommitted work that isn't yours. Never `git stash`, `restore`, `checkout`, `reset` or
 `clean`. Undo your own edit with another edit.
 
+## The code cites decision records, nothing else
+
+In what you write into the repo — code comments, docstrings, test names and descriptions, docs —
+never refer to the finding, its findings document, a backlog entry or a spike report: not by ID,
+path or title. The human may delete any of them at any time, and a reference to one is left
+pointing at nothing. Only a decision record may be cited. Whatever a reader needs from the finding
+goes into the comment or test itself, in its own words.
+
 ## Step 1 — Scope
 
 Touch nothing outside the files `FIX` and `TEST FIRST` name, and nothing `DON'T` rules out.

@@ -1,6 +1,6 @@
 ---
 name: review-tests
-description: Audit the tests for a scope I name and write the findings as one checklist document into `.craftstep/`, for /craftstep:fix to work through. Never writes or repairs a test itself.
+description: Audit the tests for a scope I name and write the findings as a new checklist document in the backlog, for /craftstep:fix to work through. Never writes or repairs a test itself.
 argument-hint: "what to review — e.g. the whole suite, tests/api, the auth flow, since main; blank asks"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
@@ -9,12 +9,16 @@ user-invocable: true
 
 We are reviewing tests. Scope for this run (blank → step 1 settles it with me): $ARGUMENTS
 
-The findings land on disk as one document, `test-findings.md`: read by me, and worked through one
+The findings land on disk as one document, a test review: read by me, and worked through one
 finding at a time by `/craftstep:fix`, in a later session that has no memory of this review.
 
-**This skill writes one file: `.craftstep/test-findings.md`.** It never touches other files,
+**This skill writes one file: a new test review in the backlog.** It never touches other files,
 `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording,
 propose it once you are done and let me apply it.
+
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 ## The findings format
 
@@ -26,11 +30,14 @@ Resolve each fact independently; the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (subagents, non-root
    packages in a monorepo).
-2. **`.claude/project.md`**, sections `commands`, `tests`, `reuse`. A missing file, section
-   or key are all normal.
+2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `reuse`. A missing file,
+   section or key are all normal.
 3. **The repo itself** — manifest, runner and coverage config, CI workflows, test layout.
 
 What each fact does here, and how to infer it from the repo:
+
+- **backlog** — where the review is written, and a folder the review set leaves out: as **Where it
+  is** above says.
 
 - **tests** — the tiers, what belongs in each, file naming. Both the review set and the tier a
   missing test belongs in. Infer from runner config, CI and language convention; confirm by
@@ -45,7 +52,7 @@ List every fact in one short block, each with the source that settled it.
 ## Step 1 — Settle the scope, then print the review set
 
 The set has two halves — the tests, and the code they are meant to cover; weak-test findings come
-from the first, missing-test findings from the second. Turn $ARGUMENTS into both, explicitly,
+from the first, missing-test findings from the second. Turn the scope into both, explicitly,
 *before* reading any of it:
 
 - **A test path or tier** ("tests/api", "the unit tests") — glob it; the covered code is what
@@ -66,8 +73,8 @@ from the first, missing-test findings from the second. Turn $ARGUMENTS into both
 Also in scope unless I say otherwise: runner and coverage config, the CI workflows that run tests,
 shared fixtures and factories, and the summary or totals of any coverage report already in the
 tree — never a full `lcov`, JSON or HTML report. Out: generated, vendored
-and lockfile paths, everything under `.craftstep/` (specs, the backlog, findings documents, spike
-reports), and anything not readable as text. Print all of it before
+and lockfile paths, everything under the backlog folder step 0 found (entries and their specs, findings
+documents, spike reports, decision records), and anything not readable as text. Print all of it before
 reading it — both halves, config, total lines, exclusions and why, and the commit or working-tree state
 under review.
 
@@ -90,10 +97,6 @@ to mark what changed. A changed code file up to about 400 lines is read the same
 is read as `git diff -W`, the change with its enclosing functions, plus a ranged read where a hunk
 needs more. A new file is read whole. Existing tests of the changed code that the change didn't
 touch are found by grep and read only as far as it takes to tell what they already cover.
-
-**`.craftstep/` holds one run at a time.** Before the read pass, check `.craftstep/` at the repo root
-(`git rev-parse --show-toplevel`) for a `test-findings.md`. If one is there, say so and wait while
-I clear it. This skill deletes nothing itself, and `code-findings.md` is none of its business.
 
 ## Step 2 — One pass, all lenses
 
@@ -152,7 +155,8 @@ the repo answers. If nothing is worth asking, skip this step.
 
 ## Step 4 — Write the findings document
 
-Write `.craftstep/test-findings.md` in the format above. A long document goes in parts: Write the
+Write a new document into the backlog's `docs/findings/`, titled `Test review — <scope>`, in the
+format above; an earlier review stays as it is. A long document goes in parts: Write the front matter,
 header and checklist first, then append the findings in order with Edit.
 
 What is this review's own:
@@ -178,7 +182,7 @@ What is this review's own:
 
 ## Step 5 — Report
 
-In chat, under 200 words: counts by severity and category, the three findings to fix first and why
-those, anything left unreviewed or dropped as infeasible, any fact in
+In chat, under 200 words: the document's ID and path, counts by severity and category, the three
+findings to fix first and why those, anything left unreviewed or dropped as infeasible, any fact in
 `.claude/project.md` or CLAUDE.md worth adding, changing or removing — one this run found missing,
-wrong or out of date — and confirmation that nothing besides `test-findings.md` was touched.
+wrong or out of date — and confirmation that nothing besides the new document was touched.

@@ -47,22 +47,25 @@ passes your acceptance before it lands, so a wrong guess costs a keystroke.
 ```
 
 It interviews you to clarify open points and writes an implementation-ready
-spec. This is the cheapest point at which to change your mind: a wrong assumption
-caught in the spec costs a sentence, the same one caught later costs a rewrite.
+spec into the feature's backlog entry, which moves to `In Progress` — a
+feature that isn't in the backlog yet gets a new entry. This is the cheapest
+point at which to change your mind: a wrong assumption caught in the spec costs
+a sentence, the same one caught later costs a rewrite.
 
 ### Plan from the backlog
 
-To plan the next entry in the [backlog](working-files.md#the-backlog) instead
+To plan the next entry in the [backlog](backlog-folder.md#entries) instead
 of a description, start a fresh session:
 
 ```
 /craftstep:plan next
 ```
 
-`next` takes the first entry in `Ready` whose dependencies are done; give an
+`next` takes the first entry in `To Do` whose dependencies are done; give an
 entry's ID or title instead to pick that one. The entry stands in for the
-feature description, so what it records as settled isn't asked again. From
-there the feature path runs unchanged.
+feature description, so what it records as settled isn't asked again, and the
+spec is written into it. From there the feature path runs unchanged. Name an
+entry that is already in `In Progress` and Plan revises its spec.
 
 An entry in `Needs design` still needs its approach chosen. Name one and Plan
 stops and points you to [Design solution](#design-a-backlog-entry) first.
@@ -76,7 +79,8 @@ hedges still reads fine.
 
 ## Review the spec
 
-Review the spec, add comments if needed
+Open the entry Plan named — its file, `backlog/tasks/task-12 - ….md`, or its
+task page on the board — review the spec, add comments if needed
 (e.g., `<!-- Revisit if this statement is correct. -->`) and ask Claude Code to
 review your comments. If you are using Visual Studio Code, I recommend the extension
 [Markdown Pro](https://marketplace.visualstudio.com/items?itemName=AmartyaKhan.markdown-pro-commenter)
@@ -90,13 +94,16 @@ Start the implementation in a fresh session:
 /craftstep:implement
 ```
 
-It will implement the spec, working one item at a time and verify each before
-starting the next. Where the codebase contradicts the spec it stops and asks.
+It will implement the spec of the entry in `In Progress` — name one,
+`/craftstep:implement TASK-12`, when there are several — working one item at a
+time and verifying each before starting the next. Where the codebase
+contradicts the spec it stops and asks. Each acceptance criterion it proves is
+ticked in the entry, so its card on the board shows how far it got.
 
 Your answers outlast the session. Each decision you take during a run — the
 answer to a contradiction it stopped on, a constraint you add, an approval —
-goes into an implementation log beside the spec (`.craftstep/spec.log.md` by
-default) the moment you give it, along with what the run found the spec got
+goes into an implementation log in the entry's Implementation Notes the moment
+you give it, along with what the run found the spec got
 wrong and, when it stops short, which items are still open and why. The next
 run reads the log first and asks nothing it records again; the spec itself
 stays as you agreed it. A finding that outlasts the spec, such as the syntax
@@ -123,8 +130,9 @@ different commands for code and tests:
 /craftstep:review-tests uncommitted changes
 ```
 
-Each review writes one document into `.craftstep/`: a checklist on top, then
-for each finding what's wrong, where, and which way the fix should go. Not the
+Each review writes a new document into the backlog's `docs/findings/`: a
+checklist on top, then for each finding what's wrong, where, and which way the
+fix should go. Not the
 fix itself — [`/craftstep:fix`](#fix) decides that.
 
 The two reviews are independent; run either, both, or neither. Skipping
@@ -143,7 +151,8 @@ going past about 8,000 lines.
 ## Fix
 
 Work the findings off one at a time — the one you name, or the next one still
-open:
+open in the newest review of each kind (`/craftstep:fix doc-7 003` reaches an
+older one):
 
 ```
 /craftstep:fix
@@ -180,28 +189,26 @@ When the feature is done, close it out:
 /craftstep:wrap-up
 ```
 
-It works through five steps:
+It closes the entry in `In Progress` — name one, `/craftstep:wrap-up TASK-12`,
+when there are several — in four steps:
 
 1. **Asks about unfinished work items.** If any are left, you choose: go back
    and finish them, defer them, or drop them as no longer needed — item by item
    if you like. Dropped ones are named in the report and the commit message.
 2. **Parks what the spec deferred.** Every slice under the spec's **Deferred**
    heading becomes a new entry in the backlog, complete enough to plan from
-   once the spec is gone, with the decisions from the implementation log in the
-   entries they bear on. Work items you deferred become one more entry, the
+   on its own, with the decisions from the implementation log in the entries
+   they bear on. Work items you deferred become one more entry, the
    feature's remainder, placed ahead of the slices.
-3. **Closes the backlog entry the feature came from**, if there was one. It is
-   marked done, its description untouched. Entries that depend on it gain the
-   new entries as dependencies, so they wait for the whole feature, not just
-   this spec.
-4. **Asks what to do with the spec** and its log — delete them, leave them, or
-   move them to an archive folder — recommending what `plans` records under
-   `After wrap-up:`, or deletion when nothing is recorded.
-5. **Drafts a commit message** from the spec and the decisions in its log, as
+3. **Closes the feature's entry.** It moves to `Done` with a final summary of
+   what was built, dropped and parked; the spec and log stay in it as the
+   record. Entries that depend on it gain the new entries as dependencies, so
+   they wait for the whole feature, not just this spec.
+4. **Drafts a commit message** from the spec and the decisions in its log, as
    the last thing in its final report; it never commits.
 
-The spec and its log are the only files it will remove. Findings documents are
-outside its scope: it neither reports on them nor deletes them.
+It deletes nothing. Findings documents and spike reports are outside its scope:
+it neither reports on them nor archives them.
 
 **Recommended model: Sonnet.** What it needs from a model: diligence, not
 judgement. It carries text from one file to another and summarizes a spec;
@@ -210,7 +217,7 @@ nothing in it is a call the spec hasn't already made.
 ## Backlog
 
 Wrap-up parks every slice a feature deferred in the
-[backlog](working-files.md#the-backlog), and `plan next` takes them out again —
+[backlog](backlog-folder.md#entries), and `plan next` takes them out again —
 see [Plan from the backlog](#plan-from-the-backlog). Not everything in the
 backlog has to come from a wrap-up. Park a whole feature there by hand:
 
@@ -221,7 +228,7 @@ backlog has to come from a wrap-up. Park a whole feature there by hand:
 A short interview records what it covers, what you've already settled, why
 it's wanted and what it depends on — no spec, and no guesses: anything
 unsettled goes in as an open point for the planning interview. It goes to
-`Ready`, unless you say its approach still has to be designed — then to `Needs design`.
+`To Do`, unless you say its approach still has to be designed — then to `Needs design`.
 Ask for `Later` or the drafts, and it goes there instead. It isn't
 split either; an entry can be bigger than one spec, and `/craftstep:plan`
 settles the size when it gets there, sending the slices it cuts back through
@@ -250,11 +257,12 @@ known tends to patch the line that throws rather than the one that is wrong.
 
 It pins the symptom, reproduces it with the cheapest command that shows it, and
 works back to the root cause one hypothesis at a time — stopping to ask after
-three that didn't hold. It edits no code: the result is one finding in
-`.craftstep/bug-findings.md`, with the reproduction, the mechanism and the
-direction of the fix, which `/craftstep:fix bug-001` then works off like any
-review finding. A cause it couldn't confirm is written at low confidence, so
-the fixer settles it with a failing test before changing anything.
+three that didn't hold. It edits no code: the result is one finding in the
+newest bug findings document in the backlog's `docs/findings/`, with the
+reproduction, the mechanism and the direction of the fix, which `/craftstep:fix bug-001`
+then works off like any review finding. A cause it couldn't confirm is written
+at low confidence, so the fixer settles it with a failing test before changing
+anything.
 
 **Recommended model: Opus (high–xhigh).** What it needs from a model: the
 discipline to check before believing. The failure mode is a plausible cause
@@ -273,8 +281,10 @@ will ask you to justify a year from now.
 
 It interviews you, agrees the criteria *before* weighing anything, puts
 genuinely different options against them, and recommends one — writing a
-decision record under `decisions`. Run `/craftstep:plan` (in a fresh session)
-next, and use the record as input. From there the feature path runs unchanged.
+decision record under `decisions`: the backlog's `decisions/`, where the board
+shows it, unless your repo keeps its records elsewhere. Run `/craftstep:plan`
+(in a fresh session) next, and use the record as input. From there the feature
+path runs unchanged.
 
 A design can take a second round the same way a spec can — see
 [Spike](#spike).
@@ -289,7 +299,7 @@ Give its ID or title instead of a problem:
 ```
 
 The entry becomes the problem statement. Once the record is written, it is
-linked into the entry and the entry moves to the end of `Ready` — so
+linked into the entry and the entry moves to the end of `To Do` — so
 `/craftstep:plan next` reaches it with the decision already made.
 
 **Recommended model: Opus, or Fable for a one-way door (xhigh).** What it needs
@@ -315,9 +325,9 @@ library fast enough, does the API return what the option needs.
 It agrees the question with you — and what result means yes, no or inconclusive
 — before writing anything, then builds the least that answers it in a separate
 git worktree, so your working tree is never touched. The result is a spike
-report, `.craftstep/spike-<slug>.md`: the answer, the evidence, and what
-the spike doesn't show. The code is thrown away; anything worth keeping is
-rebuilt through `/craftstep:plan`. Point `/craftstep:design-solution` or
+report, a new document in the backlog's `docs/spikes/`: the answer, the
+evidence, and what the spike doesn't show. The code is thrown away; anything worth keeping
+is rebuilt through `/craftstep:plan`. Point `/craftstep:design-solution` or
 `/craftstep:plan` at the report to use it.
 
 ### Finishing a proposed design
@@ -327,9 +337,12 @@ record is written as `proposed` and names that assumption as a spike question.
 Spike it, then finish the record in a fresh session:
 
 ```
-/craftstep:spike docs/architecture/decisions/0007-pdf-rendering.md
-/craftstep:design-solution docs/architecture/decisions/0007-pdf-rendering.md .craftstep/spike-pdf-render-speed.md
+/craftstep:spike decision-7
+/craftstep:design-solution decision-7 doc-4
 ```
+
+A record in the backlog and a spike report are named by their IDs; a record
+kept elsewhere, by its path.
 
 The second run doesn't interview again. The criteria agreed in the first round
 stay frozen — evidence may change which option wins, not what the options are

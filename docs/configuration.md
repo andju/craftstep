@@ -1,7 +1,7 @@
 # Configuration
 
 Where the skills get their repo-specific facts from. Where they write their
-own files is covered in [Working files](working-files.md).
+own files is covered in [The backlog folder](backlog-folder.md).
 
 ## Project facts
 
@@ -28,38 +28,25 @@ one more thing to keep current.
 
 ````markdown
 
-## plans
-
-`docs/specs/current.md`
-
-After wrap-up: move to `docs/specs/archive/`
-
-<!-- A single file: skills work one spec at a time.
-     Defaults to `.craftstep/spec.md` when unset.
-     `After wrap-up:` is what `/craftstep:wrap-up` recommends doing with the
-     spec once the feature is closed out: `delete`, `leave`, or
-     `move to <folder>`. It still asks first. Defaults to `delete` when
-     unset. `/craftstep:implement` keeps its log beside the spec, the path
-     with `.md` replaced by `.log.md`; wrap-up treats it the same way. -->
-
 ## backlog
 
-`docs/backlog/`
+`project/backlog/`
 
-<!-- A folder in Backlog.md's file format: work agreed but not yet
-     specified, one file per entry. Written by `/craftstep:wrap-up` and
-     `/craftstep:backlog`, read by `/craftstep:plan next`.
-     `/craftstep:design-solution` started from an entry links the record
-     into it and moves it to `Ready`. Defaults to `.craftstep/backlog/` when
-     unset. See Working files for the format, Backlog board for the
-     optional board. -->
+<!-- A folder in Backlog.md's file format, holding every file the skills
+     hand over: entries (an entry in In Progress holds its spec and
+     implementation log), findings documents, spike reports, and decision
+     records unless `decisions` points elsewhere. Set it only where the
+     skills would find the wrong folder; unset, they find it as Backlog.md
+     does and fall back to `backlog/`. See The backlog folder for what it
+     holds, Backlog board for the optional board. -->
 
 ## decisions
 
 `docs/architecture/decisions/`
 
-<!-- Where design and decision records live. Never inside `.craftstep/`.
-     Defaults to `docs/architecture/decisions/` when unset. -->
+<!-- Where design and decision records live. Unset, an existing folder of
+     records is kept; with none, records go to the backlog's `decisions/`,
+     where the board shows them. -->
 
 ## commands
 

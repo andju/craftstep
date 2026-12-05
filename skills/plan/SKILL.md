@@ -1,8 +1,8 @@
 ---
 name: plan
-description: Plan a new feature — interview me, push back on what won't work, then write an implementation-ready spec. Writes the spec and stops; never implements.
-argument-hint: "short description of the feature, or next for the first backlog entry"
-allowed-tools: Read, Grep, Glob, AskUserQuestion, Write, Agent(Explore)
+description: Plan a feature — interview me, push back on what won't work, then write an implementation-ready spec into its backlog entry and move it to In Progress. Writes the spec and stops; never implements.
+argument-hint: "short description of the feature, a backlog entry's ID or title, or next for the first one in To Do"
+allowed-tools: Read, Grep, Glob, AskUserQuestion, Write, Edit, Bash(cat:*), Agent(Explore)
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -10,9 +10,22 @@ user-invocable: true
 We are planning a new feature (if that's empty, ask what we're building
 before anything else): $ARGUMENTS
 
-**This skill only writes the spec at `plans`.** It never touches other files,
-`.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording,
-propose it once you are done and let me apply it.
+**This skill writes one file: the backlog entry it plans.** The spec goes into it and it moves to
+`In Progress`; a feature that isn't in the backlog yet gets a new entry. It never touches other
+entries, other files, `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth
+recording, propose it once you are done and let me apply it.
+
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
+
+**An entry this skill creates** starts its description with the origin line
+`Planned directly on <YYYY-MM-DD>.`, followed by my request as I gave it, and never gets a
+`milestone`.
 
 ## Step 0 — Load this project's conventions
 
@@ -21,17 +34,14 @@ settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it
    isn't. Subagents and non-root packages in a monorepo don't always have it.
-2. **`.claude/project.md`**, sections `plans`, `backlog`, `commands`, `tests`, `docs`, `reuse`.
+2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `docs`, `reuse`.
    A missing file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
 
 What each fact is, and how to infer it from the repo:
 
-- **plans** — the file the spec gets written to. Default to `.craftstep/spec.md`.
-- **backlog** — the folder deferred slices are parked in, one file per entry. Read only to
-  match my request against its entries and to read the one I ask for; never written here.
-  Default to `.craftstep/backlog/`; don't infer anything else from the repo — a TODO or
-  roadmap file isn't a backlog.
+- **backlog** — the folder, as **Where it is** above says. Read to match my request against its
+  entries and to read the one I ask for; written only at step 4.
 - **tests** — the tiers that exist here and what belongs in each. Infer by globbing for
   test locations and per-language test file patterns, reading one or two existing tests
   from each tier, and checking the CI config for how they're run.
@@ -46,9 +56,9 @@ List every fact in one short block, each with the source that settled it.
 
 ## Step 1 — Settle what is already decided, then the scope
 
-**If I ask you to plan from a decision record or design:** Read the path I named in $ARGUMENTS,
-or a document I pasted or attached in full before anything else. Never go looking for one. A
-record I did point you at has already settled things this skill would otherwise interview for:
+**If my request points at a decision record or design to plan from** — named by path, or by ID
+as **By ID** above says, or pasted or attached in full — read it first. Never go looking for one.
+A record I did point you at has already settled things this skill would otherwise interview for:
 
 - Its decision **is** the Approach. Step 3 pushes back on how that decision meets this
   codebase, never on the decision itself. If you think the decision is wrong, say so once
@@ -62,72 +72,62 @@ record I did point you at has already settled things this skill would otherwise 
 **A record whose status is `proposed` rests on an assumption nobody has tested.** Warn me before
 anything else: quote the assumption from its **Revisit if**, name the option that takes over if
 it fails, and say that a spec written now is built on it. Then ask me with AskUserQuestion, the
-assumption restated in the question itself: **stop** — so I can run `/craftstep:spike <record
-path>` and finish the record first — or **plan anyway**. If I plan anyway, the assumption goes
+assumption restated in the question itself: **stop** — so I can run `/craftstep:spike <record>` and
+finish the record first — or **plan anyway**. If I plan anyway, the assumption goes
 under **When this plan is wrong**, in the record's words.
 
-**Check whether I asked for a backlog entry.** The `backlog` folder holds one file per entry,
-drafts under `drafts/`, everything else under `tasks/`. If it exists, grep `tasks/` and `drafts/`
-once for `^(id|title|status|ordinal):` with file names. That grep is all you read of it until you
-know which entry you need; never read the backlog whole, and never run the `backlog` CLI, even
-where it's installed. I asked for an entry when $ARGUMENTS is:
+**Check whether I asked for a backlog entry.** If the backlog folder step 0 found exists, grep `tasks/`
+and `drafts/` once, as **Reading it** above says. That grep is all you read of it until you know which
+entry you need. I asked for an entry when my request is:
 
 - `next`,
 - an entry's exact ID, or
 - an entry's exact title, ignoring case.
 
-If $ARGUMENTS comes close to a title without matching it, ask me with AskUserQuestion, the entry's
+If my request comes close to a title without matching it, ask me with AskUserQuestion, the entry's
 ID and title in the question itself: **plan that entry**, or **plan my text as a new feature**.
 Anything else is a feature description, and the rest of this section doesn't apply. Once you know
 the entry, read its file.
 
-`next` is the first entry with `status: Ready` — lowest `ordinal` first, entries without one after,
-by `created_date` — whose dependencies are met. Its `dependencies` are IDs of other entries; one
-is met when that entry's `status` is `Done`, in `tasks/` or in the archive folders
-`archive/tasks/` and `completed/`. A dependency you can't find is not met, and never will be —
-the entry was deleted: name each `Ready` entry you skip for one, with the missing ID, and say that
+`next` is the first entry with `status: To Do` — lowest `ordinal` first, entries without one after,
+by `created_date` — whose dependencies are met, as **`dependencies`** in the entries' format says.
+Name each `To Do` entry you skip for a dependency that never will be met, with its ID, and say that
 removing the ID from its `dependencies` unblocks it. Nothing qualifies — say so and stop.
 
 - The entry is the request. What it records as settled is not a question.
+- Acceptance criteria it has from before it was planned are requirements I set: the spec's
+  criteria must cover each one. One that conflicts with the code, the record or my request is
+  settled in the interview, never dropped or merged silently at step 4.
 - It was written against the code as it was then: check what it assumes against the code as it is
   now before relying on it.
 - Read the decision record its `documentation` names, and treat it as above.
 - **`status: Needs design`** — the approach is still to be designed, and that comes first. Say so
   before anything else, then ask me with AskUserQuestion, the entry's ID and title in the question
   itself: **stop** — so I can run `/craftstep:design-solution <ID>`, which writes the record, links
-  it into the entry and moves it to `Ready` — or **plan anyway**. If I plan anyway, the approach is
+  it into the entry and moves it to `To Do` — or **plan anyway**. If I plan anyway, the approach is
   settled in the interview like any other open point.
 - **`status: Later`** — I parked it: its approach is settled, but it isn't to be planned yet. Say
   so, then ask me the same way: **stop**, or **plan anyway**.
-- **A draft** — I'm still clarifying it. Say so, then ask me the same way: **stop**, or **plan anyway**.
+- **`status: In Progress`** — it holds a spec already, so this run is a revision pass: see below.
+- **A draft** — I'm still clarifying it, and a draft holds no spec. Say so and stop: point me at
+  `/craftstep:backlog move <ID> to To Do`.
 - **`status: Done`** — it's closed; anything left of it was parked as entries of its own. Say so
   and stop.
-- Leave the backlog alone. Name the entry under **Feature** as `Backlog entry: <ID> <title>`;
-  `/craftstep:wrap-up` marks it done when the feature is wrapped up.
 
 **Settle the size.** Whatever you're working from can cover more than one feature. If what
 you're holding needs more than one spec, say so now: propose the split as an ordered list
 of slices, name the one this run specs, and record the rest under **Deferred**. Interview about
 that slice only.
 
-**Once you know which feature this run specs, check the `plans` path.** The spec is a working
-document holding one feature at a time, so anything already there is either an earlier pass at
-this feature or a leftover from a finished one. Read its **Feature** section and say which:
-
-- **The same feature — a revision pass.** Read it in full first, including any annotations or
-  edits I made directly in the file. You'll rewrite it incorporating them, so ask only about
-  what those changes left ambiguous, and don't re-interview on settled points. Carry its
-  **Rejected alternatives** forward into the rewrite — drop an entry only if the revision
-  explicitly revives that option, and then say so under **Approach**. Read the implementation
-  log too, if `/craftstep:implement` left one beside the spec (its path with `.md` replaced by
-  `.log.md`): its decisions are answers I already gave and its findings are facts about the
-  code. Fold in each one that changes what gets built, and ask about none of them again. The
-  rewrite supersedes the log, so your summary tells me to delete it before the next
-  `/craftstep:implement`.
-- **A different feature.** Name the feature it holds and confirm with me before overwriting
-  it. If it has **Deferred** slices, say that overwriting loses them unless
-  `/craftstep:wrap-up` has already moved them to the backlog; the same goes for the decisions in
-  an implementation log beside it.
+**A revision pass.** An entry in `In Progress` holds an earlier pass at this feature. Read its
+spec in full first — acceptance criteria and implementation plan — including any annotations or
+edits I made directly in the file. You'll rewrite it incorporating them, so ask only about what
+those changes left ambiguous, and don't re-interview on settled points. Carry its **Rejected
+alternatives** forward into the rewrite — drop an entry only if the revision explicitly revives
+that option, and then say so under **Approach**. Read its implementation notes too, if
+`/craftstep:implement` left any: their decisions are answers I already gave and their findings are
+facts about the code. Fold in each one that changes what gets built, and ask about none of them
+again. The rewrite supersedes the notes, so step 4 removes them.
 
 This step still ends by naming the scope: say in one line what this run specs, and what it
 leaves out.
@@ -175,17 +175,18 @@ me before writing anything.
 
 ## Step 4 — Write the spec
 
-The implementer will only have the repo and this spec.
+The implementer will only have the repo and this entry.
 
 So the spec contains no questions, no TODOs, no "decide during implementation," and no
 alternatives left side by side for the implementer to choose between. If something is
 still undecided when you reach this step, go back to step 2 and settle it.
 
-Use these headings:
+Use these headings, each a `### ` heading in the implementation plan, in this order — except
+**Acceptance criteria**, which fill the entry's acceptance criteria section, as the format above
+says:
 
 - **Feature** — what we're building and the requirements, in enough detail that someone
-  who wasn't in the interview can tell whether the result is right. A spec planned from
-  a backlog entry names it here: `Backlog entry: <ID> <title>`.
+  who wasn't in the interview can tell whether the result is right.
 - **Approach** — the chosen implementation route. Where a decision record settled it, cite
   the record and cover only what the record left to this level.
 - **Rejected alternatives** — each option raised and dropped, with the reason, including
@@ -199,7 +200,7 @@ Use these headings:
   a variant, a parameter, an interface change. Work item titles are written as an
   unchecked checkbox: `1. [ ] <what the item does>`
 - **Acceptance criteria** — checkable statements of done, in terms of behaviour rather
-  than implementation. Include what must *not* change.
+  than implementation, one line each. Include what must *not* change.
 - **Tests** — which tests and which tier each belongs to, justified against the boundary
   you observed in the existing suite rather than the tier's name, plus the exact command
   to run each. Mark any command you inferred rather than read from a stated convention.
@@ -221,4 +222,20 @@ Use these headings:
   and report the contradiction rather than improvising around it. Only take uncertainty
   about the codebase, not decisions nobody made.
 
-Summarize the spec here and wait for my review.
+**Then write the entry:**
+
+- **An entry from the backlog** — find its file again by its ID; it may have changed or been
+  renamed during the run. Add the acceptance criteria and the implementation plan after its
+  description, set `status: In Progress`, and give it the ordinal at the end of that column. The
+  spec's criteria replace any the entry had, which they already cover, as step 1 says. On a
+  revision pass, replace both sections and remove the implementation notes; status and ordinal
+  stay. Nothing else in the file changes.
+- **A feature from a description** — a new task in `tasks/`, in the format above: titled after the
+  feature, `status: In Progress` with the ordinal at the end of that column, `dependencies` only
+  for entries I named it waiting on, and the record's path in `documentation` when the spec rests
+  on a decision record. Its description is the origin line and my request; the spec follows it.
+
+The ordinal at the end of `In Progress` is its highest ordinal plus `1000`, or `1000` when none
+has one. Renumber nothing: this run changes no other entry.
+
+Summarize the spec here, with the entry's ID and path, and wait for my review.

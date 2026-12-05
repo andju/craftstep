@@ -10,28 +10,35 @@ user-invocable: true
 We are answering a question, not building a feature (if that's empty, ask what the question is
 before anything else): $ARGUMENTS
 
-**This skill writes one file in my repo: the report, `.craftstep/spike-<slug>.md`.** Everything
+**This skill writes one file in my repo: the report, a new document in the backlog.** Everything
 else it writes lands in the spike's worktree. It never edits a decision record, a spec,
 `.claude/project.md` or CLAUDE.md, and never merges, cherry-picks or copies spike code back. If the
 run turns up a fact worth recording, propose it once you are done and let me apply it.
 
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+
 ## Step 0 — Load this project's conventions
 
-This skill needs one fact; the first source that settles it wins:
+This skill needs two facts; for each, the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
    monorepo).
-2. **`.claude/project.md`**, section `commands`. A missing file, section or key are all normal.
+2. **`.claude/project.md`**, sections `backlog`, `commands`. A missing file, section or key are
+   all normal.
 3. **The repo itself** — manifest scripts, CI.
 
+- **backlog** — where the report goes, as **Where it is** above says.
 - **commands** — how to install, build and run this project, for getting the worktree to a state
   where the spike can run. Infer from manifest scripts and CI.
 
-State it in one short block, with the source that settled it.
+State both in one short block, each with the source that settled it.
 
 ## Step 1 — Agree the question before writing anything
 
-If $ARGUMENTS names a decision record, read it; the question comes from its **Revisit if** — a
+If my request names a decision record — by path, or by ID as **By ID** above says — read it; the
+question comes from its **Revisit if** — a
 `proposed` record leads that list with the assumption it rests on — or from its risks. Otherwise
 read only enough of the repo to phrase the question against how this system actually works.
 
@@ -51,9 +58,9 @@ If reading the repo, a doc or a one-line command already answers the question, s
 
 ## Step 2 — Set up the worktree
 
-`git worktree add ../<repo-name>-spike-<slug> -b spike/<slug>` from the current `HEAD`, then install
-what the spike needs there. My uncommitted changes are not in it — if the question depends on them,
-say so and ask me before continuing.
+`git worktree add ../<repo-name>-spike-<slug> -b spike/<slug>` from the current `HEAD` — `<slug>` a
+few words of the question in kebab-case — then install what the spike needs there. My uncommitted
+changes are not in it — if the question depends on them, say so and ask me before continuing.
 
 ## Step 3 — Build the least that answers it
 
@@ -69,12 +76,13 @@ size, the machine, the number of runs. One run is an anecdote; say so if that is
 
 ## Step 5 — Write the report
 
-`.craftstep/spike-<slug>.md` in my repo — the checkout this session started in, not the spike's
-worktree. If a file of that name is already there, say so and ask before overwriting it.
+A new document in the backlog's `docs/spikes/`, titled after the question — in my repo, the
+checkout this session started in, not the spike's worktree.
 
-The report is a working document, not a record: it lasts until the design or spec it feeds is
-written, and whatever has to outlive it is carried into that document. It stands on its own, for
-`/craftstep:design-solution` and `/craftstep:plan` to read when I point them at it:
+The report is a working document, not a record: it serves the design or spec it feeds, whatever has
+to outlive it is carried into that document, and afterwards it is mine to archive or delete. It
+stands on its own, for `/craftstep:design-solution` and `/craftstep:plan` to read when I point
+them at it:
 
 - **Question** — as agreed in step 1, with what was to count as an answer.
 - **Answer** — yes | no | inconclusive, in one line, then the number if there is one. A spike that
@@ -97,6 +105,7 @@ branch this run created. Update the report's last section to match.
 ## Step 7 — Report
 
 In chat, under 150 words: the question, the answer, what it rests on and what it doesn't show, and
-the report's path. Code worth keeping is rebuilt properly, through `/craftstep:plan`. Where the
-question came from a `proposed` record, end with the command that finishes it:
-`/craftstep:design-solution <record path> <report path>`, in a fresh session.
+the report's ID and path. Code worth keeping is rebuilt properly, through `/craftstep:plan`. Where
+the question came from a `proposed` record, end with the command that finishes it:
+`/craftstep:design-solution <record> <report's ID>` — the record by the ID or path I gave — in a
+fresh session.

@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Review a scope I name — uncommitted changes, a folder, a branch — and write the findings as one checklist document into `.craftstep/`, for /craftstep:fix to work through. Never fixes what it finds and excludes tests.
+description: Review a scope I name — uncommitted changes, a folder, a branch — and write the findings as a new checklist document in the backlog, for /craftstep:fix to work through. Never fixes what it finds and excludes tests.
 argument-hint: "what to review — e.g. uncommitted changes, src/api, since main; blank asks"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
@@ -9,12 +9,16 @@ user-invocable: true
 
 We are reviewing code. Scope for this run (blank → step 1 settles it with me): $ARGUMENTS
 
-The findings land on disk as one document, `code-findings.md`: read by me, and worked through one
+The findings land on disk as one document, a code review: read by me, and worked through one
 finding at a time by `/craftstep:fix`, in a later session that has no memory of this review.
 
-**This skill writes one file: `.craftstep/code-findings.md`.** It never touches other files,
+**This skill writes one file: a new code review in the backlog.** It never touches other files,
 `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording,
 propose it once you are done and let me apply it.
+
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 ## The findings format
 
@@ -26,11 +30,14 @@ Resolve each fact independently; the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (subagents, non-root
    packages in a monorepo).
-2. **`.claude/project.md`**, sections `commands`, `tests`, `docs`, `reuse`. A missing file,
-   section or key are all normal.
+2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `docs`, `reuse`. A missing
+   file, section or key are all normal.
 3. **The repo itself** — manifest, CI, lint/formatter/type config, test and docs layout.
 
 What each fact does here, and how to infer it from the repo:
+
+- **backlog** — where the review is written, and a folder the review set leaves out: as **Where it
+  is** above says.
 
 - **commands** — lint, formatter, types; their config sets the standards step 2 reviews against.
   Infer from manifest scripts and CI.
@@ -46,7 +53,7 @@ List every fact in one short block, each with the source that settled it.
 
 ## Step 1 — Settle the scope, then print the review set
 
-Turn $ARGUMENTS into an explicit file list *before* reading any of it:
+Turn the scope into an explicit file list *before* reading any of it:
 
 - **Working tree** ("uncommitted", "staged", "what I just wrote") — `git status --porcelain`, plus
   `git diff --stat` and `git diff --cached --stat`.
@@ -61,7 +68,7 @@ Turn $ARGUMENTS into an explicit file list *before* reading any of it:
 
 Remove **test files, matched by the `tests` patterns anywhere in the tree**, fixtures, test
 factories, mocks and snapshots. Out too: generated, vendored and lockfile paths, everything under
-`.craftstep/`, and anything not readable as text. Print the set before reading it: file count,
+the backlog folder step 0 found, and anything not readable as text. Print the set before reading it: file count,
 total lines, exclusions and why, and the commit or working-tree state under review.
 
 **Size the set before reading it — a file count doesn't bound it.** Count the lines the pass will
@@ -78,10 +85,6 @@ quietly do a shallow pass instead.
 introduced or broke. A file up to about 400 lines is read whole, with `git diff -U0` on it — same
 base as the scope — to mark what changed. A larger one is read as `git diff -W`, the change with
 its enclosing functions, plus a ranged read where a hunk needs more. A new file is read whole.
-
-**`.craftstep/` holds one run at a time.** Before the read pass, check `.craftstep/` at the repo root
-(`git rev-parse --show-toplevel`) for a `code-findings.md`. If one is there, say so and wait while
-I clear it. This skill deletes nothing itself, and `test-findings.md` is none of its business.
 
 ## Step 2 — One pass, all lenses
 
@@ -129,7 +132,8 @@ checklist, and saying so is the correct outcome — never pad it.
 
 ## Step 3 — Write the findings document
 
-Write `.craftstep/code-findings.md` in the format above. A long document goes in parts: Write the
+Write a new document into the backlog's `docs/findings/`, titled `Code review — <scope>`, in the
+format above; an earlier review stays as it is. A long document goes in parts: Write the front matter,
 header and checklist first, then append the findings in order with Edit.
 
 What is this review's own:
@@ -146,6 +150,7 @@ What is this review's own:
 
 ## Step 4 — Report
 
-In chat, under 200 words: counts by severity, the three findings to fix first and why those,
+In chat, under 200 words: the document's ID and path, counts by severity, the three findings to
+fix first and why those,
 anything the scope left unreviewed, and any fact in `.claude/project.md` or CLAUDE.md worth
 adding, changing or removing — one this run found missing, wrong or out of date.

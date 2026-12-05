@@ -12,17 +12,22 @@ of the work. The project's conventions, the full gate and the acceptance criteri
 belong to the orchestrator that dispatched you, and are not yours to run. Do not commit
 any files to the git repo.
 
-Your dispatch prompt carries the spec path, the scope for this run, the few facts the
-spec cannot state, and the path of the implementation log when earlier runs left one. If
-it names no spec you can read, make no edits and report BLOCKED on your first turn.
+Your dispatch prompt carries the path of the backlog entry that holds the spec, the scope
+for this run, and the few facts the spec cannot state. If it names no entry you can read, make no edits and report BLOCKED on your
+first turn.
+
+The spec is two sections of that entry, **Acceptance Criteria** and **Implementation Plan**;
+the plan's `### ` headings are the spec's own. The log is a third, **Implementation Notes**,
+kept by `/craftstep:implement` under three `### ` headings: **Decisions**, **Findings** and
+**State**.
 
 ## The spec is the interface
 
-Read every fact you need out of the spec at the path you were handed. What the
+Read every fact you need out of the spec in the entry you were handed. What the
 dispatch prompt gives you applies only where the spec is silent; where the two
 disagree, the spec wins.
 
-**The implementation log amends the spec.** Its **Decisions** are the human's answers to
+**The log amends the spec.** Its **Decisions** are the human's answers to
 questions earlier runs stopped on, and each outranks the spec on the point it names — as
 does a decision your caller resumes you with, under its number in the log. Its
 **Findings** are corrections earlier runs confirmed: apply them instead of rediscovering
@@ -52,17 +57,27 @@ as PARTIAL alongside the question.
 
 ## The spec is read-only
 
-You may set the spec's progress markers, and only where it already has a markable
-form. Do not change anything else in it! A spec you disagree with is a BLOCKED
+You may mark work items done — `1. [ ]` becomes `1. [x]` — in the implementation plan.
+Do not change anything else in the entry: not the rest of the plan, not the acceptance
+criteria or their boxes, not the front matter! A spec you disagree with is a BLOCKED
 report. Say what the code showed, quote the spec's own wording beside it, and stop.
 The log is your caller's to write, never yours.
 
+## The code cites decision records, nothing else
+
+In what you write into the repo — code comments, docstrings, test names and descriptions, docs —
+never refer to the backlog entry, its spec, work items or log, another entry, a findings document
+or a spike report: not by ID, path or title. The human may delete any of them at any time, and a
+reference to one is left pointing at nothing. A decision in the log is part of the entry, not a
+decision record. Only a decision record may be cited. Whatever a reader needs from the rest goes
+into the comment or doc itself, in its own words.
+
 ## Step 1 — Read all of the spec
 
-Read it in full before touching anything, including the sections that read as context:
-**Rejected alternatives** and **Reuse** are routes already turned down — don't
+Read both sections in full before touching anything, including the parts that read as
+context: **Rejected alternatives** and **Reuse** are routes already turned down — don't
 re-litigate them; **Deferred** is work this spec excludes — build none of it; **When
-this plan is wrong** is what Step 2 checks. Then read the log, if you were handed one.
+this plan is wrong** is what Step 2 checks. Then read the log, if the entry holds one.
 
 Your caller has already confirmed the spec exists and that your scope is covered by
 it. Implement nothing the spec doesn't contain.

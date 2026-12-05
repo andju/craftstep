@@ -1,6 +1,6 @@
 ---
 name: backlog
-description: Add a feature to the backlog by hand, or move, archive or drop an entry — a short interview for add, never a spec. Writes only the backlog folder; never touches specs or code.
+description: Add a feature to the backlog by hand, or move, archive or drop an entry — a short interview for add, never a spec. Writes only backlog entries; never writes specs or touches code.
 argument-hint: "add <feature> | move <entry> [to <column or position>] | archive <entry> | drop <entry>"
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash(rm:*), Bash(mkdir:*), Bash(mv:*), Bash(cat:*), AskUserQuestion
 disable-model-invocation: true
@@ -9,11 +9,14 @@ disable-model-invocation: true
 We are changing the backlog by hand (if that's empty, ask which action — **add**, **move**,
 **archive** or **drop** — and on what, before anything else): $ARGUMENTS
 
-**This skill writes one folder: the `backlog`.** It never touches specs, code, `.claude/project.md`,
-CLAUDE.md or any Backlog.md config file, and never commits. If the run turns up a fact worth
-recording, propose it once you are done and let me apply it.
+**This skill writes backlog entries only.** It never writes a spec, never touches documents,
+decision records, code, `.claude/project.md`, CLAUDE.md or any Backlog.md config file, and never
+commits. If the run turns up a fact worth recording, propose it once you are done and let me apply
+it.
 
-## The backlog format
+## The backlog
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
 
@@ -22,16 +25,8 @@ recording, propose it once you are done and let me apply it.
 
 ## Step 0 — Load this project's conventions
 
-The **backlog** is the folder work agreed but not yet specified is parked in. Take its path from
-the first source that settles it:
-
-1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
-   monorepo).
-2. **`.claude/project.md`**, section `backlog`. A missing file, section or key are all normal.
-3. **The default**, `.craftstep/backlog/`. Don't infer anything else from the repo — a TODO or
-   roadmap file isn't a backlog.
-
-State the path and the source that settled it.
+This skill needs one fact: the **backlog**, as **Where it is** above says. A TODO or roadmap file
+isn't a backlog. State the path and the source that settled it.
 
 ## Step 1 — Read the backlog's shape
 
@@ -53,11 +48,12 @@ wanted, what it depends on — an existing entry, or something in the code — a
 if one exists. One round, two at most; ask open questions as plain text and genuine either/ors
 with AskUserQuestion.
 
-**Which column:** `Ready`, unless I decide the approach still has to be chosen between genuinely
+**Which column:** `To Do`, unless I decide the approach still has to be chosen between genuinely
 different options — then `Needs design`. Put that either/or to me in the interview round, with
-AskUserQuestion and `Ready` recommended, unless a decision record I named or my answers already
+AskUserQuestion and `To Do` recommended, unless a decision record I named or my answers already
 settle it. Never pick `Needs design` on your own reading of the feature. `Later` or a draft only
-when I ask for it.
+when I ask for it; never `In Progress` — an entry gets there through `/craftstep:plan`, with its
+spec.
 
 **Write down what I said; don't fill the gaps.** Anything I haven't settled goes into the entry as
 an open point for the planning interview, never as a guess. Don't write a spec: no approach, no work
@@ -93,16 +89,22 @@ to the top, or to the end. No target given: list the columns with their numbered
   draft with `rm`. Tell me its new ID.
 - **Into the drafts** — the reverse: next free draft ID, `status: Draft`, no ordinal. Entries that
   depend on it would point at an ID that no longer exists, so name them and ask me first.
+- **Into `In Progress`** — that column holds entries `/craftstep:plan` wrote a spec into. One
+  without an implementation plan gives `/craftstep:implement` nothing to work from: say so, point
+  me at `/craftstep:plan <ID>`, and move it only if I confirm.
 
 **Warn, never refuse.** Say which, then move it anyway, if the move:
 
 - puts the entry above something it depends on in the same column, or an entry that depends on it
   above it;
-- moves it to `Ready` while something it depends on is in a draft, in `Needs design` or in `Later` —
-  `/craftstep:plan next` passes over it until that is done;
-- moves it to `Later` while entries in `Ready` depend on it — they wait as long as it does;
+- moves it to `To Do` while a dependency isn't met — `/craftstep:plan next` passes over it until it
+  is; say so if it never will be;
+- moves it to `Later` while entries in `To Do` depend on it — they wait as long as it does;
 - moves it from `Needs design` to `Later` — its approach hasn't been designed yet, so it isn't ready
-  to plan when I take it out again.
+  to plan when I take it out again;
+- moves it out of `In Progress` — its spec stays in its file, and `/craftstep:plan` reads it as an
+  earlier pass when the entry comes up again; to `Done`, nothing parks its deferred slices, which
+  is what `/craftstep:wrap-up` does.
 
 Moving a `wrap-up` entry below an `added directly` one is my call; don't warn about kind.
 
@@ -113,12 +115,11 @@ What the board's Archive does: the file moves, unchanged, to the archive — a t
 `/craftstep:plan` still finds it there when it checks a dependency.
 
 Show the entry, and name any other entry whose `dependencies` lists it. If the entry isn't in `Done`,
-warn that those entries can never be planned: `/craftstep:plan` counts a dependency as met only
-once it's in `Done`, and archiving leaves its status as it is. Then ask me with AskUserQuestion to
-**archive** or **keep** it, naming the entry in the question itself. On *archive*: if a file of the
-same name is already in the archive folder, say so and stop; otherwise create the folder with
-`mkdir -p` if it's missing and `mv` the file there. Change nothing in it, and leave the dependent
-entries as they are; they're mine to change.
+warn that those entries can never be planned, since archiving leaves its status as it is. Then ask me
+with AskUserQuestion to **archive** or **keep** it, naming the entry in the question itself. On
+*archive*: if a file of the same name is already in the archive folder, say so and stop; otherwise
+create the folder with `mkdir -p` if it's missing and `mv` the file there. Change nothing in it, and
+leave the dependent entries as they are; they're mine to change.
 
 ### drop <entry>
 
@@ -132,6 +133,6 @@ Under 100 words: the backlog path; the entry added, moved, archived or dropped, 
 and its column and position now; any dependency warning from step 2; for **add**, the open points
 recorded.
 Then the next step, if the backlog isn't empty: `/craftstep:plan next`, or `/craftstep:plan <ID>`
-for a `Ready` entry I just added — `/craftstep:design-solution <ID>` instead for one in `Needs design`
-— in a fresh session. A draft has no next step until I move it to a column, and an entry in `Later`
-none until I move it to `Ready`.
+for a `To Do` entry I just added — `/craftstep:design-solution <ID>` instead for one in
+`Needs design` — in a fresh session. A draft has no next step until I move it to a column, and an
+entry in `Later` none until I move it to `To Do`.

@@ -1,10 +1,18 @@
 A findings document is a checklist of findings for `/craftstep:fix` to work through, one finding per
-run. Three skills write one each, into `.craftstep/` at the repo root: `/craftstep:diagnose` writes
-`bug-findings.md`, `/craftstep:review-code` writes `code-findings.md`, and `/craftstep:review-tests`
-writes `test-findings.md`. `/craftstep:fix` names a finding by the document's prefix and its number:
-`bug-001`, `code-003`, `test-007`.
+run. It is a document in the backlog folder's `docs/findings/`, and its title says its kind:
 
-**The shape.** In this order:
+| Kind | Written by | Title | A finding is named |
+|---|---|---|---|
+| Code review | `/craftstep:review-code` | `Code review — <scope>` | `code-003` |
+| Test review | `/craftstep:review-tests` | `Test review — <scope>` | `test-007` |
+| Bug findings | `/craftstep:diagnose` | `Bug findings` | `bug-001` |
+
+Each review writes a new document. `/craftstep:diagnose` adds to the newest bug findings document,
+or starts one when there is none. The newest document of a kind is the one with the highest
+`doc-<n>`; `/craftstep:fix` looks a finding up there, and in an older one only when I name that
+document's ID along with the number: `doc-7 003`.
+
+**The shape.** After the front matter, in this order:
 
 1. **The header** — a `# ` title line, and for a review a short summary under it; the skill writing
    the document gives both.

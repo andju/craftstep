@@ -14,7 +14,7 @@ this order):
    a skill reads it from disk only when it isn't — inside a subagent, or a
    non-root package in a monorepo.
 2. **`.claude/project.md`** in the consuming repo, under a fixed section
-   schema: `plans`, `backlog`, `decisions`, `commands`, `tests`, `docs`, `reuse`.
+   schema: `backlog`, `decisions`, `commands`, `tests`, `docs`, `reuse`.
    A missing file, a missing section, and a missing key are all normal.
 3. **Inference from the repo itself** — package manifest, CI config, existing
    test and docs layout — when neither source above settles the fact.
@@ -30,6 +30,33 @@ Rules that apply to every skill:
 - **Need a fact the schema doesn't cover?** Propose a schema addition — and
   update the schema in `docs/configuration.md` — rather than inventing a private key.
 
+## Where skills write
+
+Every file a skill hands to a later run lives in the consuming repo's backlog
+folder, in [Backlog.md](https://github.com/MrLesk/Backlog.md)'s file format, so
+a board can show it. The skills read and write those files directly and must
+work without Backlog.md installed — never through its CLI or MCP server.
+
+## What code may cite
+
+A skill or agent that writes code refers, in code comments, docstrings, test
+names and the docs it writes, to **decision records only** — never to a backlog
+entry, spec, implementation log, findings document or spike report. The user may
+delete those at any time. The rule is restated in `skills/fix/SKILL.md`,
+`agents/spec-implementer.md` and `agents/finding-fixer.md`; keep the three in step.
+`fix` and `implement` also grep the lines they add for other citations before
+accepting a change. A new code-writing skill or agent must state the rule and run
+the same check.
+
+## The skill's arguments
+
+`$ARGUMENTS` appears once in a skill, quoted at the end of its opening line,
+which names it (`Scope for this run`, `Notes for this run`, a request). Later
+text refers to it by that name or as "my request", never as `$ARGUMENTS`:
+Claude Code substitutes the raw argument text for every occurrence, so a
+mid-sentence `$ARGUMENTS` reads as the user's words spliced into the prose — or
+as nothing when the argument is empty, even after the skill has asked for it.
+
 ## Shared prose
 
 Text that several skills must state identically lives in `shared/` and is
@@ -38,7 +65,15 @@ pulled into each skill when it loads, with
 skill's `allowed-tools`, or the skill aborts at start-up outside auto mode).
 Edit the shared file, never a copy; a skill adds only what is its own policy.
 
-- `shared/backlog-format.md` — the backlog's file format; used by `backlog`
-  and `wrap-up`.
+- `shared/backlog-folder.md` — where the backlog folder is, what it holds, and
+  the documents' file format; used by every skill.
+- `shared/backlog-format.md` — the entries' file format; used by `backlog`,
+  `plan` and `wrap-up`.
+- `shared/spec-format.md` — how a planned entry holds its spec and log; used by
+  `plan`, `implement` and `wrap-up`.
 - `shared/findings-format.md` — the findings documents' format; written by
   `diagnose`, `review-code` and `review-tests`, read by `fix`.
+
+The `spec-implementer` agent can't pull shared files in: what it needs of
+`spec-format.md` is restated in `agents/spec-implementer.md` — keep the two in
+step.

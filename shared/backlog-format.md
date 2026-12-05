@@ -1,18 +1,18 @@
-The backlog is a folder in [Backlog.md](https://github.com/MrLesk/Backlog.md)'s file format, so I can
-manage it on a kanban board — but the board is optional. **Never run the `backlog` CLI**, even where
-it's installed: read and write the files directly, in the format below.
-
-**Folders and columns.** Each entry is one file. Its column is its `status`, and its place in that
+**Backlog entries.** Each entry is one file. Its column is its `status`, and its place in that
 column is its `ordinal` — lowest first; entries without an ordinal come after those with one, by
 `created_date`.
 
 - **`drafts/`** — entries I'm still clarifying, `status: Draft`. Not planned, not ordered, not on
   the board's columns.
-- **`tasks/`** — every other entry, in one of four columns: `Needs design` (the approach still
-  has to be chosen in a decision record), `Later` (the approach is settled, but the entry isn't to
-  be planned yet — `/craftstep:plan next` never takes it), `Ready` (`/craftstep:plan next` takes
-  the first one whose dependencies are done), and `Done`. An entry that is deferred but not yet
-  designed stays in `Needs design`; `Later` holds only entries ready to plan.
+- **`tasks/`** — every other entry, in one of five columns:
+  - `Needs design` — the approach still has to be chosen in a decision record. An entry deferred
+    before it was designed stays here.
+  - `Later` — the approach is settled, but the entry isn't to be planned yet: `/craftstep:plan
+    next` never takes it.
+  - `To Do` — ready to plan: `/craftstep:plan next` takes the first one whose dependencies are met.
+  - `In Progress` — planned: `/craftstep:plan` wrote its spec into it, and `/craftstep:implement`
+    works from it until `/craftstep:wrap-up` closes it.
+  - `Done` — closed.
 - **`archive/tasks/`**, **`completed/`** and **`archive/drafts/`** — entries archived from the
   board. Only read to look up IDs and the status of a dependency.
 
@@ -59,7 +59,10 @@ planning interview has to answer.
 - **`title`** and **`milestone`** are always single-quoted, a `'` inside doubled (`'Don''t'`).
 - **`milestone`** marks an entry `/craftstep:wrap-up` cut from a feature: the title of the feature
   the spec covered. Leave the line out on any other entry.
-- **`dependencies`** lists IDs of other tasks (`dependencies: []` when there are none). A draft gets
+- **`dependencies`** lists IDs of other tasks (`dependencies: []` when there are none). One is met
+  when that task's `status` is `Done`, wherever it is: `tasks/`, `archive/tasks/` or `completed/`.
+  A task in any other column isn't met yet; one that can't be found, or was archived short of
+  `Done`, never will be — until I take its ID out. A draft gets
   a new ID once it's promoted, so it can't be depended on: a dependency on a draft, or on something
   in the code, goes into the description instead.
 - **`documentation`** holds the decision record's path, relative to the repo root; leave the field

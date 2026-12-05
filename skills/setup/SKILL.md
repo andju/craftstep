@@ -1,8 +1,8 @@
 ---
 name: setup
 description: Set up `.claude/project.md` for this repo — work out each section from the repo, show the evidence, and write only the sections I accept. Never edits CLAUDE.md and never writes code.
-argument-hint: "optional — which sections to (re)do, e.g. commands tests; blank does all seven"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(mkdir:*), Write, Edit, AskUserQuestion
+argument-hint: "optional — which sections to (re)do, e.g. commands tests; blank does all six"
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(mkdir:*), Bash(cat:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -19,6 +19,10 @@ repo leaves ambiguous. A section that only restates what a skill would infer any
 copy to keep current, so the default outcome for a section is *omit it*, and a proposal has to
 earn its place: it differs from the default, it's expensive to rediscover, or the repo genuinely
 doesn't say.
+
+## The backlog folder, as the skills find it
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
 ## Step 0 — Where the file goes, and what already settles things
 
@@ -42,26 +46,20 @@ Then read, in this order, and let each one shrink the work:
 ## Step 1 — Work out each section from the repo
 
 Every proposal cites its evidence: a file path, a manifest script name, a CI job. Where you
-find no evidence, the proposal is the documented default (`plans`, `backlog`, `decisions`) or
+find no evidence, the proposal is the documented default (`backlog`, `decisions`) or
 "leave unset" (`commands`, `tests`, `docs`, `reuse`) — never a plausible-looking guess.
 **Don't run any command you find**, and don't create anything to make a path exist.
 
-- **plans** — the single file specs get written to. Look for an existing `SPEC.md` at the
-  root, a specs folder, or a spec path named in CLAUDE.md or `.gitignore`. Default
-  `.craftstep/spec.md`.
-  The section holds one more optional fact, `After wrap-up:` — what `/craftstep:wrap-up` does with
-  the spec once the feature is closed out: `delete`, `leave`, or `move to <folder>`. Propose
-  `move to <folder>` only where the repo already keeps finished specs in one; otherwise the
-  default, `delete`, stands and the line is omitted.
-- **backlog** — the folder deferred work is parked in, in Backlog.md's file format: written by
-  `/craftstep:wrap-up` and `/craftstep:backlog`, read by `/craftstep:plan`. Default
-  `.craftstep/backlog/`. Look for an existing Backlog.md project — a root `backlog.config.yml`
-  naming `backlog_directory`, or a `backlog/` or `.backlog/` folder holding `config.yml`. Propose
-  its folder only where its `statuses` already hold `Needs design`, `Later`, `Ready` and `Done`;
-  otherwise name it, say why it doesn't fit, and keep the default. Never propose a file in another
-  format.
+- **backlog** — the folder every skill hands over through, in Backlog.md's file format. The skills
+  find it as **Where it is** above says, so propose a value only where that order lands on the
+  wrong folder — a second Backlog.md project, a `backlog/` that is someone else's. Default
+  `backlog/`. Never propose a file in another format. Where the folder holds a `config.yml` whose
+  `statuses` lack any of `Needs design`, `Later`, `To Do`, `In Progress` and `Done`, name the
+  missing ones in the report for me to add there — the board shows no column for a status it
+  doesn't list, and this skill never edits that file.
 - **decisions** — where design and decision records live. Glob for `adr`, `decisions`,
-  `rfc`, `docs/architecture`. Default `docs/architecture/decisions/`.
+  `rfc`, `docs/architecture` outside the backlog folder: a convention found there is kept.
+  Default: the backlog's `decisions/`.
 - **commands** — how to run tests, lint, build, typecheck. Take them from the package manifest
   scripts, `Makefile`/`justfile`, or the CI workflow, and prefer what CI actually runs over
   what the manifest merely defines. One line each, with a trailing comment naming what it is.
@@ -84,7 +82,7 @@ Print two things, in this order:
 
 1. **One line per section**: the proposed value, where it came from, whether you read it or
    inferred it, and whether it just matches the documented default.
-2. **The file as it would land**, in schema order (`plans`, `backlog`, `decisions`, `commands`, `tests`,
+2. **The file as it would land**, in schema order (`backlog`, `decisions`, `commands`, `tests`,
    `docs`, `reuse`), so I'm accepting real text rather than a description of it.
 
 The draft is file content, not part of your message: print it **inside a single fenced block,
@@ -123,8 +121,6 @@ covers. Never ask about a section CLAUDE.md settles or the existing file already
 `mkdir -p .claude` if needed, then write the accepted sections in schema order:
 
 - A single path → inline code on its own line.
-- `plans`, when I accepted an `After wrap-up:` value → that line below the path, after a blank
-  line: `After wrap-up: move to` and the folder in inline code, or `After wrap-up: leave`.
 - `commands` → one `bash` fence, one command per line, trailing `#` comment naming each.
 - `tests`, `docs`, `reuse` → bullets, each naming the path and what belongs there.
 - An HTML comment only where a value would puzzle someone a year from now. Don't annotate the
@@ -140,7 +136,7 @@ defaults, don't create the file; say so and stop.
 
 Report the path written, which sections landed, and which were skipped and why (covered by
 CLAUDE.md, matched the default, declined). Name any command recorded but never run, so I know
-what's unproven.
+what's unproven, and any status the backlog's `config.yml` lacks.
 
 If the run turned up a fact that belongs in CLAUDE.md rather than here — something every
 session should have in context — propose the wording for me to apply.
