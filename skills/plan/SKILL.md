@@ -218,6 +218,9 @@ says:
   and why it was cut. `/craftstep:wrap-up` moves these to the backlog and a later run plans from
   them, so each stands alone without the rest of this spec. The implementer builds none of it. If
   nothing was cut, say so.
+  Entries that depend on this one need nothing from you or me: `/craftstep:wrap-up` adds the parked
+  slices to their `dependencies` before it closes this entry. Don't ask about them or leave me a
+  follow-up for them.
 - **When this plan is wrong** — name the specific places you're least confident the
   codebase matches the plan, then state the rule: if reality contradicts this spec, stop
   and report the contradiction rather than improvising around it. Only take uncertainty
