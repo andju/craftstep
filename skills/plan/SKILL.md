@@ -23,7 +23,7 @@ recording, propose it once you are done and let me apply it.
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
 
 **An entry this skill creates** starts its description with the origin line
-`Planned directly on <YYYY-MM-DD>.`, followed by my request as I gave it, and never gets a
+`Planned directly on <YYYY-MM-DD>.`, followed by the spec's feature, and never gets a
 `milestone`.
 
 ## Step 0 — Load this project's conventions
@@ -121,8 +121,8 @@ of slices, name the one this run specs, and record the rest under **Deferred**. 
 that slice only.
 
 **A revision pass.** An entry with an implementation plan holds an earlier pass at this feature.
-Read its spec in full first — acceptance criteria and implementation plan — including any
-annotations or edits I made directly in the file. You'll rewrite it incorporating them, so ask only
+Read its spec in full first — description, acceptance criteria and implementation plan — including
+any annotations or edits I made directly in the file. You'll rewrite it incorporating them, so ask only
 about what those changes left ambiguous, and don't re-interview on settled points. Carry its
 **Rejected alternatives** forward into the rewrite — drop an entry only if the revision explicitly
 revives that option, and then say so under **Approach**. Read its implementation notes too, if
@@ -183,11 +183,12 @@ alternatives left side by side for the implementer to choose between. If somethi
 still undecided when you reach this step, go back to step 2 and settle it.
 
 Use these headings, each a `### ` heading in the implementation plan, in this order — except
-**Acceptance criteria**, which fill the entry's acceptance criteria section, as the format above
-says:
+**Feature**, which fills the description below its origin line, and **Acceptance criteria**, which
+fill the entry's acceptance criteria section, as the format above says:
 
 - **Feature** — what we're building and the requirements, in enough detail that someone
-  who wasn't in the interview can tell whether the result is right.
+  who wasn't in the interview can tell whether the result is right. It is written as the
+  entry's description, without a heading of its own.
 - **Approach** — the chosen implementation route. Where a decision record settled it, cite
   the record and cover only what the record left to this level.
 - **Rejected alternatives** — each option raised and dropped, with the reason, including
@@ -229,15 +230,18 @@ says:
 **Then write the entry:**
 
 - **An entry from the backlog** — find its file again by its ID; it may have changed or been
-  renamed during the run. Add the acceptance criteria and the implementation plan after its
-  description, set `status: In Progress`, and give it the ordinal at the end of that column. The
-  spec's criteria replace any the entry had, which they already cover, as step 1 says. On a
-  revision pass, replace both sections and remove the implementation notes; an entry already in
-  `In Progress` keeps its status and ordinal. Nothing else in the file changes.
+  renamed during the run. Replace its description below the origin line with the feature — the spec
+  already holds the request it held — keeping any dependency the request recorded, on a
+  draft or on code, that still holds. Add the acceptance criteria and the implementation plan after
+  the description, set `status: In Progress`, and give it the ordinal at the end of that column.
+  The spec's criteria replace any the entry had, which they already cover, as step 1 says. On a
+  revision pass, replace all three sections and remove the implementation notes; an entry already
+  in `In Progress` keeps its status and ordinal. Nothing else in the file changes.
 - **A feature from a description** — a new task in `tasks/`, in the format above: titled after the
   feature, `status: In Progress` with the ordinal at the end of that column, `dependencies` only
   for entries I named it waiting on, and the record's path in `documentation` when the spec rests
-  on a decision record. Its description is the origin line and my request; the spec follows it.
+  on a decision record. Its description is the origin line and the feature; the rest of the spec
+  follows it.
 
 The ordinal at the end of `In Progress` is its highest ordinal plus `1000`, or `1000` when none
 has one. Renumber nothing: this run changes no other entry.

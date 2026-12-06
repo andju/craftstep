@@ -98,10 +98,10 @@ this run is listed by the ID you just gave it; `documentation` holds the record 
 that slice.
 
 Carry each slice across as the spec states it; don't re-scope, merge or improve one. A slice too
-thin to plan from is completed from the rest of the spec — its **Feature**, **Approach** and
-**Rejected alternatives** — never from guesswork: what the spec doesn't say goes in as an open point
-for the planning interview. A logged decision or finding that bears on an entry goes into it as
-settled, with its date.
+thin to plan from is completed from the rest of the spec — its **feature** (the description, below
+its origin line), **Approach** and **Rejected alternatives** — never from guesswork: what the spec
+doesn't say goes in as an open point for the planning interview. A logged decision or finding that
+bears on an entry goes into it as settled, with its date.
 
 Nothing deferred — say so, and change no other entry.
 
@@ -113,8 +113,8 @@ entries carry what is left:
 
 - **`status`** — `Done`.
 - **The final summary** — added as the format above says: what was built, in two or three sentences
-  drawn from **Feature** and **Approach**; each logged decision that changed what was built; the
-  work items dropped; and the entries parked, by ID and title. Under 120 words.
+  drawn from the spec's **feature** and **Approach**; each logged decision that changed what was
+  built; the work items dropped; and the entries parked, by ID and title. Under 120 words.
 
 Nothing else in it changes: the description, the spec and the log stay as they are, as the record
 of what was planned and decided.
@@ -137,7 +137,7 @@ never reach me, so this is the only place it appears and nothing follows it.
 - **Convention first.** Where CLAUDE.md states a commit convention, follow it. Otherwise take the
   style from `git log --oneline -n 10`.
 - **Content** — a subject line for what the change does, then a body with the why, drawn from the
-  spec's **Feature** and **Approach** as you read them in step 1, plus each logged decision that
+  spec's **feature** and **Approach** as you read them in step 1, plus each logged decision that
   changed what was built, the work items dropped, and what my notes asked for.
 - **Claim only what you saw.** The spec says what was planned, not what was proven in this session:
   don't write "all tests pass" or "meets the acceptance criteria" unless my notes say so.

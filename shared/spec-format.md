@@ -7,7 +7,9 @@ in it, and `/craftstep:wrap-up` closes it. After the front matter come up to fiv
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-<the request, as the entry recorded it before it was planned>
+<the origin line>
+
+<the feature: what we're building, and the requirements>
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -19,7 +21,7 @@ in it, and `/craftstep:wrap-up` closes it. After the front matter come up to fiv
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-### Feature
+### Approach
 
 …
 
@@ -43,13 +45,18 @@ in it, and `/craftstep:wrap-up` closes it. After the front matter come up to fiv
 <!-- SECTION:FINAL_SUMMARY:END -->
 ````
 
-- **The spec** is the acceptance criteria and the implementation plan together — the plan holds
-  every part of it but the criteria, under the `### ` headings `/craftstep:plan` gives. **The log**
-  is the implementation notes. A section not written yet is left out, heading and markers included.
-- **Who writes what.** The description is the entry's own and stays as it was. `/craftstep:plan`
-  writes the acceptance criteria and the implementation plan; `/craftstep:implement` the
-  implementation notes and the criteria's boxes; its subagent the work items' boxes;
-  `/craftstep:wrap-up` the final summary.
+- **The spec** is the description, the acceptance criteria and the implementation plan together.
+  The description holds the spec's **feature** — what is being built, and the requirements — below
+  the entry's origin line; the plan holds the rest of the spec, under the `### ` headings
+  `/craftstep:plan` gives. **The log** is the implementation notes. A section not written yet is
+  left out, heading and markers included.
+- **The origin line** is the description's first line — `Added directly on …`, `Cut from …` or
+  `Planned directly on …` — and says where the entry came from. An entry without one has the
+  feature alone.
+- **Who writes what.** `/craftstep:plan` writes the description — keeping the origin line, and
+  replacing the rest, the request the entry held before it was planned — the acceptance criteria
+  and the implementation plan; `/craftstep:implement` the implementation notes and the criteria's
+  boxes; its subagent the work items' boxes; `/craftstep:wrap-up` the final summary.
 - **Acceptance criteria** are numbered from 1, one line each, with no continuation lines: the board
   rebuilds those lines from their text. A box is ticked, `- [x] #<n>`, only once
   `/craftstep:implement` has proven the criterion.

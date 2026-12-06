@@ -57,9 +57,9 @@ task page:
 
 | Section | Holds |
 |---|---|
-| Description | the request as it was parked, unchanged |
+| Description | where the entry came from, then the spec's feature: what is being built, and the requirements. It replaces the request the entry held before it was planned |
 | Acceptance Criteria | the spec's checkable statements of done, ticked as they are proven |
-| Implementation Plan | the rest of the spec: feature, approach, rejected alternatives, work items, tests, docs, reuse, deferred slices, and where the plan may be wrong |
+| Implementation Plan | the rest of the spec: approach, rejected alternatives, work items, tests, docs, reuse, deferred slices, and where the plan may be wrong |
 | Implementation Notes | the implementation log: the decisions you took, what the runs found, where the last one stopped |
 | Final Summary | once wrapped up: what was built, dropped and parked |
 

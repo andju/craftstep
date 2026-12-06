@@ -16,10 +16,11 @@ Your dispatch prompt carries the path of the backlog entry that holds the spec, 
 for this run, and the few facts the spec cannot state. If it names no entry you can read,
 make no edits and report BLOCKED on your first turn.
 
-The spec is two sections of that entry, **Acceptance Criteria** and **Implementation Plan**;
-the plan's `### ` headings are the spec's own. The log is a third, **Implementation Notes**,
-kept by `/craftstep:implement` under three `### ` headings: **Decisions**, **Findings** and
-**State**.
+The spec is three sections of that entry: **Description**, which holds the feature — what
+is being built, and the requirements — below a first line saying where the entry came from;
+**Acceptance Criteria**; and **Implementation Plan**, whose `### ` headings are the spec's
+own. The log is a fourth, **Implementation Notes**, kept by `/craftstep:implement` under
+three `### ` headings: **Decisions**, **Findings** and **State**.
 
 ## The spec is the interface
 
@@ -58,10 +59,10 @@ as PARTIAL alongside the question.
 ## The spec is read-only
 
 You may mark work items done — `1. [ ]` becomes `1. [x]` — in the implementation plan.
-Do not change anything else in the entry: not the rest of the plan, not the acceptance
-criteria or their boxes, not the front matter! A spec you disagree with is a BLOCKED
-report. Say what the code showed, quote the spec's own wording beside it, and stop.
-The log is your caller's to write, never yours.
+Do not change anything else in the entry: not the rest of the plan, not the description,
+not the acceptance criteria or their boxes, not the front matter! A spec you disagree with
+is a BLOCKED report. Say what the code showed, quote the spec's own wording beside it, and
+stop. The log is your caller's to write, never yours.
 
 ## The code cites decision records, nothing else
 
@@ -74,7 +75,7 @@ into the comment or doc itself, in its own words.
 
 ## Step 1 — Read all of the spec
 
-Read both sections in full before touching anything, including the parts that read as
+Read all three sections in full before touching anything, including the parts that read as
 context: **Rejected alternatives** and **Reuse** are routes already turned down — don't
 re-litigate them; **Deferred** is work this spec excludes — build none of it; **When
 this plan is wrong** is what Step 2 checks. Then read the log, if the entry holds one.
