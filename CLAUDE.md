@@ -11,8 +11,9 @@ never keeps its own config file — these three are all of them (precedence in
 this order):
 
 1. **The consuming repo's `CLAUDE.md`.** Usually already in context at launch;
-   a skill reads it from disk only when it isn't — inside a subagent, or a
-   non-root package in a monorepo.
+   a skill reads it from disk only when it isn't — a non-root package in a
+   monorepo. A subagent resolves no facts: see
+   [What binds a subagent](#what-binds-a-subagent).
 2. **`.claude/project.md`** in the consuming repo, under a fixed section
    schema: `backlog`, `decisions`, `commands`, `tests`, `docs`, `reuse`.
    A missing file, a missing section, and a missing key are all normal.
@@ -45,6 +46,24 @@ entry, spec, implementation log, findings document or spike report. The user may
 delete those at any time. The rule is restated in `skills/fix/SKILL.md`,
 `agents/spec-implementer.md` and `agents/finding-fixer.md`; keep the three in step.
 A new code-writing skill or agent must state the rule.
+
+## What binds a subagent
+
+An agent never resolves project facts: the skill that dispatches it resolves
+them and hands over what the agent needs, in the dispatch prompt or the spec.
+An agent can't pull shared files in, and every rule that binds its skill's
+writes binds its own, so each agent restates them:
+
+- never commit;
+- never edit `.claude/project.md` or a CLAUDE.md;
+- never `git stash`, `restore`, `checkout`, `reset` or `clean` — the working
+  tree may hold the user's uncommitted work;
+- the citation rule above.
+
+Each agent also says that its own file, like its dispatch, outranks a project
+CLAUDE.md. Keep each agent in step with the skill that dispatches it — `fix`
+with `agents/finding-fixer.md`, `implement` with `agents/spec-implementer.md`.
+A new agent that writes to the repo must state all four.
 
 ## The skill's arguments
 

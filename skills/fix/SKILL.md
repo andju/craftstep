@@ -157,7 +157,8 @@ FIX:        <the instruction: files and symbols, and the behaviour that must hol
 DON'T:      <what must not change — public API, passing tests, unrelated files, formatting churn;
              for a test- finding, production code, but for the one seam named here>
 TEST FIRST: <a regression test for the defect, or a new test for behaviour that works: the file,
-             tier, scenario and what it must show — or "none">
+             tier, how tests of that tier are written here, the scenario and what it must
+             show — or "none">
 VERIFY:     <the exact `commands` that prove it, and what passing looks like>
 ```
 

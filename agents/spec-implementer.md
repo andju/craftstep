@@ -10,7 +10,8 @@ maxTurns: 200
 You implement an agreed spec, one work item at a time. The steps below are the whole
 of the work. The project's conventions, the full gate and the acceptance criteria
 belong to the orchestrator that dispatched you, and are not yours to run. Do not commit
-any files to the git repo.
+any files to the git repo, and never edit `.claude/project.md` or a CLAUDE.md — a work
+item that needs either is a stop.
 
 Your dispatch prompt carries the path of the backlog entry that holds the spec, the scope
 for this run, and the few facts the spec cannot state. If it names no entry you can read,
@@ -35,7 +36,7 @@ does a decision your caller resumes you with, under its number in the log. Its
 them. Its **State** is your caller's.
 
 **A project CLAUDE.md may be in your context whether or not anyone handed it to
-you.** The spec overrides it, and so does the dispatch prompt.
+you.** The spec overrides it, and so do the dispatch prompt and this file.
 
 A silence that shouldn't be there is worth reporting, not patching quietly. Where a
 work item or a test names no exact command, fall back to the tier command you were
