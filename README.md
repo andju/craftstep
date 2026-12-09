@@ -1,4 +1,5 @@
 # craftstep
+
 Claude Code plugin with single-step skills for design, implementation, and
 review. Run each one when you reach that step; it writes its output to disk and
 hands control back.
@@ -13,6 +14,11 @@ developers or small teams. For more complex setups or full automation, an
 [alternative framework](docs/alternatives.md) might work better.
 
 ## Installation
+
+> [!WARNING]
+> craftstep is under development, and any release might bring breaking changes.
+> Check the [release notes](https://github.com/andju/craftstep/releases) before
+> you update.
 
 craftstep is installed from its [GitHub repository](https://github.com/andju/craftstep),
 which doubles as a plugin marketplace named `craftstep`. The skills are then
