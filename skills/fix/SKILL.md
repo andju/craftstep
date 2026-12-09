@@ -1,7 +1,7 @@
 ---
 name: fix
 description: Work one finding off a review's checklist — the one I name, or the next open one — by checking it against the code, deciding the fix, and ticking it off. Larger fixes go to a subagent.
-argument-hint: 'finding — e.g. code-003, test-007, or doc-7 003 in an older document; blank picks the next open one; add "ask" or "no-ask" to force or skip my confirmation'
+argument-hint: 'finding — e.g. code-003, test-007, or doc-7 003 in an older document; blank picks the next open one'
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash, AskUserQuestion, Agent(finding-fixer), SendMessage
 disable-model-invocation: true
 ---
@@ -56,7 +56,7 @@ What each fact feeds, and how to infer it from the repo:
   scripts and CI.
 - **tests** — where a file of each tier goes and what shape it takes: the brief's `TEST FIRST`.
   Infer by globbing test locations and reading one existing test of the tier being written into —
-  and only when this fix needs a test.
+  and only when this fix may need a test: that test is also what shows whether one fits.
 
 ## Step 1 — Pick the finding
 
@@ -98,36 +98,49 @@ section means the review didn't finish writing — say so and stop.
 ## Step 2 — Check the finding before anything changes
 
 Read the finding's section, then its `Sites` — ranged reads around the cited lines, not whole files.
-Then answer three questions in order, stopping at the first that closes it:
+Then answer four questions in order, stopping at the first that closes it:
 
 1. **Is it still there?** The code says what the finding quotes. Moved lines aren't a contradiction
    by themselves — a fix its `Apply` line names may have moved them; what matters is whether the
    defect survived. Already gone → `fixed`, nothing to edit; the report says what resolved it.
    Contradicted any other way → `needs you`, the contradiction quoted.
-2. **Is it real?** Look where its **Check first** points — the caller that may already validate,
-   the guard, the type, the config; for a missing test, a test elsewhere in the tree. If it points
-   nowhere, find the one place that would make it fine yourself. Grep for it and read only what the
-   grep lands on. Found, and it covers every path to the site → `not a defect`, citing the
-   `path:line` that shows it.
-3. **Is it settled?** At high or medium confidence, surviving 1 and 2 settles it. At low, read on.
+2. **Does the stated case fail?** Only for a finding that claims wrong behaviour — not one about
+   speed, structure, naming or tests. Its failing case is in **What's wrong**, or in a `bug-`
+   finding's **Reproduce**: an input, the result the code gives, the result it should give. A
+   **Reproduce** that quotes the failure has answered this question. Otherwise trace that input —
+   the finding's, never one of your own — through the cited lines to its result, into a function
+   they call where the trace needs it. The right result → `not a defect`, citing the lines; the
+   report gives the trace. The wrong result, as stated → go on. No failing case stated, or no trace
+   reaches a result → the code can't settle it: treat the finding as low confidence from here on,
+   whatever confidence the review gave it.
+3. **Is it real?** Look where its **Check first** points. Where that settles nothing, find the one
+   place that would make it fine yourself — the caller that may already validate, the guard, the
+   type, the config, the code that produces the failing case's input; for a missing test, a test
+   elsewhere in the tree. Grep for it and read only what the grep lands on. Found, and it covers
+   every path to the site → `not a defect`, citing the `path:line` that shows it. Whether that
+   input ever arrives turns on something outside the repo — production data, another system, an
+   outside caller → low confidence from here on, as in 2.
+4. **Is it settled?** At high or medium confidence, surviving 1 to 3 settles it. At low — rated so,
+   or downgraded in 2 or 3 — read on.
 
-Look no further than the sites and that one place. This is a check, not a second review. A finding
-this step closes or leaves open goes straight to step 5.
+Look no further than the sites, a function the trace steps into, the place **Check first** names
+and the one place you find yourself. This is a check, not a second review. A finding this step
+closes or leaves open goes straight to step 5.
 
 ### Low-confidence findings
 
 **Never apply one on its word.** Settle it the cheapest way that actually settles it:
 
-- **From the code** — question 2, aimed at what **Check first** names.
-- **With a failing test** — where the fix includes a regression test, that test is the settlement:
-  written first, it must fail for the stated reason before any production code changes. Step 3
-  briefs it that way, whatever the fix's size. It passes → `not a defect`.
-- **Neither can** — it turns on intent, production data, or a system outside this repo. Ask me: one
-  AskUserQuestion carrying the one thing that would settle it, with the options to fix it as the
-  finding's **Direction** says, close it, or leave it open. Open → `needs you`.
-
-**Never fix one defensively** — a guard "just in case", a try/catch around a path nobody showed can
-fail.
+- **From the code** — question 3 rules the input out → `not a defect`. Question 2 showed the
+  failure and question 3 shows the input arrives → settled.
+- **With a failing test** — where the doubt is what the code does, and a regression test fits the
+  existing test setup (step 3), that test is the settlement: written first, it must fail for the
+  stated reason before any production code changes. Step 3 briefs it that way, whatever the fix's
+  size. It passes → `not a defect`. A test can't show whether inputs arrive: that doubt goes to the
+  next bullet.
+- **Neither can** — it turns on intent, production data, or a system outside this repo, or no test
+  fits. Ask me: one AskUserQuestion carrying the one thing that would settle it, with the options to
+  fix it as the finding's **Direction** says, close it, or leave it open. Open → `needs you`.
 
 ## Step 3 — Decide the fix, then apply it
 
@@ -137,7 +150,8 @@ saw — and show it in chat:
 
 ```
 FINDING:    <id — title>, with its `together with` partner if any
-CONFIRMED:  <what step 2 established: where you looked, what you found>
+CONFIRMED:  <what step 2 established: where you looked, what you found, and the failing case's
+             trace — input in, result out>
 FIX:        <the instruction: files and symbols, and the behaviour that must hold afterwards —
              specific enough that two engineers would produce substantially the same diff>
 DON'T:      <what must not change — public API, passing tests, unrelated files, formatting churn;
@@ -147,13 +161,23 @@ TEST FIRST: <a regression test for the defect, or a new test for behaviour that 
 VERIFY:     <the exact `commands` that prove it, and what passing looks like>
 ```
 
-Follow the finding's **Direction**. Where it leaves a choice open, make it, and say so.
+Follow the finding's **Direction**. Where it leaves a choice open, make it, and say so. Then
+compare the fixed code's conditions with today's and name every input whose result changes — by
+reasoning over the conditions, not by sampling values. The failing case should be the only one.
+
+**Never fix defensively** — a guard "just in case", a try/catch around a path nobody showed can fail.
+
+**A test only where it fits the existing setup.** This run fixes code; it doesn't build test
+infrastructure. A regression test belongs in `TEST FIRST` only where the project already has tests
+of that tier and this one can be written the way they are — no new framework, tier, config, fixture
+or mock scaffolding. None fits → `TEST FIRST: none`. In doubt → it is my call: ask, as below.
 
 **Ask me before applying when the brief decides something the Direction didn't** — a public name or
 signature, an error-handling policy, behaviour a caller or user can observe, a file outside the
-`Sites`. Always ask when my request says `ask`; never when it says `no-ask`. Name the decision the
-brief makes, and offer: apply it, apply it with my change, leave it open (`needs you`), or close it
-(`not a defect`). Otherwise go ahead without asking — the diff is mine to read before I commit.
+`Sites`, a test that may not fit the existing setup — **or when the Direction changes the result for
+an input the code already handles right**: name that input. Name the decision the brief makes, and
+offer: apply it, apply it with my change, leave it open (`needs you`), or close it (`not a defect`).
+Otherwise go ahead without asking — the diff is mine to read before I commit.
 
 **Baseline.** Run `git stash create` — it prints a commit holding the working tree as it is and
 changes nothing; empty output means the tree is clean, so use `HEAD` — then

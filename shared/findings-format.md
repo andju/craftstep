@@ -42,14 +42,20 @@ document's ID along with the number: `doc-7 003`.
 
 <the paragraphs of its own the skill writing it adds, if any>
 
-**What's wrong.** Quoted from the code, for someone who has never opened this repo.
+**What's wrong.** Quoted from the code, for someone who has never opened this repo. A claim of
+wrong behaviour states its failing case: an input, the result the code gives for it and the result
+it should give — traced through the quoted lines, not inferred from them. A `bug-` finding's
+**Reproduce**, when it quotes the failure, is its failing case. A trace that ends in the right
+result is no finding; one you can't take to a result is a low-confidence finding.
 
 **Why it matters.** The concrete consequence.
 
 **Direction.** Which way the fix goes. Not the edit itself.
 
-**Check first.** The one place that would make this fine, if anything does. At low confidence: the
-one thing that would settle it.
+**Check first.** The one place that would make this fine, if anything does — for wrong behaviour,
+what would keep the failing case's input from arriving. At low confidence: the one thing that would
+settle it. One outside the code — production data, another system — makes the finding low
+confidence.
 ````
 
 **Numbers** are three digits, zero-padded, in the order fixes should be applied. A checklist line

@@ -159,14 +159,21 @@ older one):
 ```
 
 Each run starts by checking the finding against the code as it is now — it is
-a claim from one read, and earlier fixes may have moved things. A
-low-confidence finding is never applied on its word: it is settled from the
-code, by a regression test that has to fail first, or by asking you.
+a claim from one read, and earlier fixes may have moved things. A finding of
+wrong behaviour names its failing case — an input, the result the code gives,
+the result it should give — and the fixer traces exactly that case through the
+code. If the case can't be traced to a result, or whether its input ever
+occurs turns on data outside the repo, the finding counts as low confidence,
+whatever the review rated it. A low-confidence finding is never applied on its
+word: it is settled from the code, by a regression test that has to fail
+first, or by asking you.
 
 Mechanical fixes go ahead, since the diff is yours to read before you commit.
-Where a fix decides something the finding left open — a public name, an
-error-handling policy, behaviour a caller can see — it asks first. Add `ask`
-or `no-ask` to force or skip that question.
+It asks first where a fix decides something the finding left open — a public
+name, an error-handling policy, behaviour a caller can see — or would change a
+result the code already gets right. It fixes code rather than building tests:
+a regression test goes in only where it fits the project's existing tests, and
+when that's in doubt, it asks too.
 
 Each run ticks its finding off in the checklist — fixed, not a defect, or left
 open because it needs you. One finding per run, each in a fresh session, since

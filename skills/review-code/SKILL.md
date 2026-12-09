@@ -140,7 +140,8 @@ What is this review's own:
   the exclusions and why, and counts by severity and by category.
 - **Category** — `correctness`, `performance`, `security`, `maintainability`, `architecture` or
   `documentation`.
-- **What's wrong** — the behaviour today. **Why it matters** — the bug that fires, the cost paid,
+- **What's wrong** — the behaviour today; for wrong behaviour, its failing case, as the format
+  above asks. **Why it matters** — the bug that fires, the cost paid,
   the change this makes harder.
 - **Direction** — in a sentence or two: the unit to route the fix through, the `reuse` unit that
   already covers it, the adjacent change it must stay consistent with.
