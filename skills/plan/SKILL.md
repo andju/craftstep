@@ -165,8 +165,14 @@ round is starting, something structural is off. Name which before you continue:
 - You're asking things the repo answers. Go read it instead — see the grounding rule above.
 - The answers stopped changing any work item. Stop and go to step 3.
 
-Unsettled requirements always send you back for another round; they never become a caveat
-in the spec.
+Two things always send you back for another round, and neither becomes a caveat in the spec:
+an unsettled requirement, and a fact a decision rests on that the repo can't show — what
+production data holds, how another system behaves.
+
+Ask me for such a fact; don't infer it from the code that writes the data. Where a read-only query
+or command would settle it, put it in your question and wait for the result. Don't park it under
+**When this plan is wrong** either: the implementer checks that section against the code, and the
+code can't show it.
 
 ## Step 3 — Push back
 
@@ -226,6 +232,11 @@ fill the entry's acceptance criteria section, as the format above says:
   codebase matches the plan, then state the rule: if reality contradicts this spec, stop
   and report the contradiction rather than improvising around it. Only take uncertainty
   about the codebase, not decisions nobody made.
+
+**Check the spec against itself before you write it.** For each acceptance criterion, name the work
+item that makes it true. A criterion no item reaches, or one that an item's must-not-touch rules
+out, sends you back to step 2. A criterion about the source text — what a file contains — is
+implementation: restate it as behaviour, or make it a work item's finish condition.
 
 **Then write the entry:**
 

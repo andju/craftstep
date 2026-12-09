@@ -50,7 +50,11 @@ It interviews you to clarify open points and writes an implementation-ready
 spec into the feature's backlog entry, which moves to `In Progress` — a
 feature that isn't in the backlog yet gets a new entry. This is the cheapest
 point at which to change your mind: a wrong assumption caught in the spec costs
-a sentence, the same one caught later costs a rewrite.
+a sentence, the same one caught later costs a rewrite. Where a decision rests on
+what your production data holds, it asks you, with the query that settles it.
+
+Plan is for features. A review finding goes to [Fix](#fix), and a bug you
+found yourself to [Diagnose](#diagnose), which turns it into a finding.
 
 ### Plan from the backlog
 
@@ -85,6 +89,11 @@ task page on the board — review the spec, add comments if needed
 review your comments. If you are using Visual Studio Code, I recommend the extension
 [Markdown Pro](https://marketplace.visualstudio.com/items?itemName=AmartyaKhan.markdown-pro-commenter)
 to add comments.
+
+> [!WARNING]
+> Opening Markdown Pro's edit mode (double-click) destroys the format of the
+> spec, even before you save. Save your comments regularly, and if you end up in
+> edit mode, don't save.
 
 ## Implement
 
@@ -174,6 +183,11 @@ name, an error-handling policy, behaviour a caller can see — or would change a
 result the code already gets right. It fixes code rather than building tests:
 a regression test goes in only where it fits the project's existing tests, and
 when that's in doubt, it asks too.
+
+A fix too large for one run — one that needs design decisions or several steps
+— is left open as needing you. Once Fix has confirmed the defect, plan it with
+[Plan](#plan), described as the change to make. Plan doesn't take a finding
+itself: it would build on a claim nobody checked.
 
 Each run ticks its finding off in the checklist — fixed, not a defect, or left
 open because it needs you. One finding per run, each in a fresh session, since
