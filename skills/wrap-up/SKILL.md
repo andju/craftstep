@@ -25,8 +25,8 @@ you are done and let me apply it.
 
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
 
-**Entries this skill writes** are tasks, never drafts — leave `drafts/` alone. Each gets a
-`milestone`, and its description starts with the origin line
+**Entries this skill writes** are tasks, never drafts — leave `drafts/` alone. Each gets the
+`slice` label, and its description starts with the origin line
 `Cut from <the feature it was cut from> (<ID of the entry it implemented>) on <YYYY-MM-DD>.`, so
 either end leads to the other. The description must stand alone — `/craftstep:plan` starts from it
 with nothing else — and says why the slice was deferred.
@@ -90,7 +90,7 @@ otherwise `To Do`.
 **The place** in that column, by the first rule that applies:
 
 1. After the entries it depends on.
-2. Before the first entry without a `milestone`.
+2. Before the first entry without the `slice` label.
 3. At the end.
 
 The ordinal for that spot follows **Ordinals** above. In `dependencies`, a slice parked earlier in

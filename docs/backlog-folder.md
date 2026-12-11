@@ -46,7 +46,7 @@ Besides Backlog.md's own fields, the skills use:
 | Field | Holds |
 |---|---|
 | `ordinal` | the entry's priority in its column; lower numbers come first (entries without one come last) |
-| `milestone` | the feature it was cut from at wrap-up; none for entries added by hand or planned directly |
+| `labels` | `slice` on an entry cut from a feature at wrap-up; the other labels are yours |
 | `dependencies` | IDs of entries that have to be done first; a dependency on code goes into the description |
 | `documentation` | its decision record's path |
 

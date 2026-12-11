@@ -102,14 +102,14 @@ Some things to know:
   `Done` skips the wrap-up.
 - **Promoting a draft gives it a new ID** — `DRAFT-3` becomes, say, `TASK-14`.
   That's why nothing can depend on a draft.
-- **Group the board by milestone** to see the slices `/craftstep:wrap-up` cut
-  from each feature. "No milestone" holds the entries you added or planned
-  directly.
+- **The `slice` label** marks the entries `/craftstep:wrap-up` cut from a
+  feature; the first line of each names the feature. Take the label off and
+  the skills treat the entry as one you added directly.
 - **Edit an entry's text freely** on its task page. When `/craftstep:plan`
   plans from an entry it reads all of it, so acceptance criteria or notes you
   add there count. When you edit a spec, keep each acceptance criterion on one
-  line; comments such as `<!-- Is this correct? -->` survive the board. Feel free to populate the fields the skills don't use — like priority,
-  labels, or assignees.
+  line; comments such as `<!-- Is this correct? -->` survive the board. Feel free to populate the fields the skills don't use — like milestone,
+  priority, labels other than `slice`, or assignees.
 - **Retitling renames the file.** The skills find entries, documents and
   decision records by their front matter, so nothing they do breaks — but an
   entry's `documentation` holds a decision record's path: update it after you

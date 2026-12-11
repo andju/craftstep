@@ -256,9 +256,9 @@ settles the size when it gets there, sending the slices it cuts back through
 wrap-up.
 
 The order within a column is the priority. Entries from wrap-up carry the
-feature they were cut from as their milestone; hand-added ones have none. By
-default unfinished work comes first: new hand-added entries go below wrap-up's,
-and wrap-up puts its slices above the hand-added ones.
+`slice` label and name the feature they were cut from; hand-added ones carry
+no such label. By default unfinished work comes first: new hand-added entries
+go below the slices, and wrap-up puts its slices above the hand-added ones.
 [Backlog board](backlog-board.md#using-it) describes how the board entries can
 be managed.
 

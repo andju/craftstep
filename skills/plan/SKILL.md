@@ -23,8 +23,8 @@ recording, propose it once you are done and let me apply it.
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
 
 **An entry this skill creates** starts its description with the origin line
-`Planned directly on <YYYY-MM-DD>.`, followed by the spec's feature, and never gets a
-`milestone`.
+`Planned directly on <YYYY-MM-DD>.`, followed by the spec's feature, and never gets the `slice`
+label.
 
 ## Step 0 — Load this project's conventions
 

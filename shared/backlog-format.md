@@ -17,9 +17,9 @@ column is its `ordinal` — lowest first; entries without an ordinal come after 
   board. Only read to look up IDs and the status of a dependency.
 
 **Reading it.** Never read the backlog whole. Grep `tasks/` — and `drafts/`, where the run deals
-with drafts — once for `^(id|title|status|ordinal|milestone):` with file names: that gives every
-entry, its column, its place and its kind — `wrap-up` when it has a `milestone`, `added directly`
-when it has none. Read an entry's front matter — up to its second `---` line — only where you need
+with drafts — once for `^(id|title|status|ordinal|labels):|^\s+- slice\s*$` with file names: that
+gives every entry, its column, its place and its kind — `slice` when its labels include `slice`,
+on the `labels:` line or as a `- slice` line below it, `added directly` when they don't. Read an entry's front matter — up to its second `---` line — only where you need
 its dependencies, and its whole file only where you have to change, move or remove it.
 
 **File names and IDs.** A file is named `<id in lower case> - <title>.md`, the title with spaces
@@ -36,7 +36,6 @@ status: <column>
 assignee: []
 created_date: '<YYYY-MM-DD>'
 labels: []
-milestone: '<the feature it was cut from>'
 dependencies:
   - TASK-<n>
 documentation:
@@ -56,9 +55,11 @@ planning interview has to answer.
 ````
 
 - **Drafts** sit in `drafts/` and use `id: DRAFT-<n>`, `status: Draft`, and no `ordinal`.
-- **`title`** and **`milestone`** are always single-quoted, a `'` inside doubled (`'Don''t'`).
-- **`milestone`** marks an entry `/craftstep:wrap-up` cut from a feature: the title of the feature
-  the spec covered. Leave the line out on any other entry.
+- **`title`** is always single-quoted, a `'` inside doubled (`'Don''t'`).
+- **`labels`** holds `slice` on an entry `/craftstep:wrap-up` cut from a feature — write
+  `labels: [slice]` — and is `[]` on any other entry a skill creates. To mark an entry that already
+  has labels, add `slice` to its list in the style the list is written in, and keep the others. If
+  I take the label off, the entry is `added directly` from then on.
 - **`dependencies`** lists IDs of other tasks (`dependencies: []` when there are none). One is met
   when that task's `status` is `Done`, wherever it is: `tasks/`, `archive/tasks/` or `completed/`.
   A task in any other column isn't met yet; one that can't be found, or was archived short of
@@ -67,8 +68,8 @@ planning interview has to answer.
   in the code, goes into the description instead.
 - **`documentation`** holds the decision record's path, relative to the repo root; leave the field
   out when there is none.
-- Fields I or the board added — `priority`, `labels`, `references`, extra sections — are mine:
-  leave them as they are.
+- Fields I or the board added — `priority`, `milestone`, `references`, any label but `slice`, extra
+  sections — are mine: leave them as they are.
 
 **Ordinals.** The ordinal for a spot in a column: at the end, the column's highest ordinal plus
 `1000` (`1000` in an empty column); at the top, half its lowest, rounded down — never `0` or less;

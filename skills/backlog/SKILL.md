@@ -21,7 +21,7 @@ it.
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
 
 **Entries this skill writes** start their description with the origin line
-`Added directly on <YYYY-MM-DD>.`, and never get a `milestone`.
+`Added directly on <YYYY-MM-DD>.`, and never get the `slice` label.
 
 ## Step 0 — Load this project's conventions
 
@@ -69,11 +69,11 @@ task — on a draft, say why it can't be one and record it in the description in
 title, ask me for the path.
 
 **Placement** — drafts have none. In the column the entry goes to: if it is empty, put the entry
-there without asking. If it holds only `wrap-up` entries, put the new one at the end
-without asking. Otherwise list that column's titles, numbered, each marked `wrap-up` or
+there without asking. If it holds only `slice` entries, put the new one at the end
+without asking. Otherwise list that column's titles, numbered, each marked `slice` or
 `added directly`. Then ask me with AskUserQuestion where the new entry goes: **at the end**
 (recommended), or **before** one of the `added directly` entries — offer the three most recently
-added, the ones with the highest task IDs, by title; I can type any other position. Put it above a `wrap-up` entry only if I ask for that. Where the spot
+added, the ones with the highest task IDs, by title; I can type any other position. Put it above a `slice` entry only if I ask for that. Where the spot
 I chose is above an entry it depends on, warn me once, but place it where I said. The ordinal for
 that spot follows **Ordinals** above.
 
@@ -106,7 +106,7 @@ to the top, or to the end. No target given: list the columns with their numbered
   earlier pass when the entry comes up again; to `Done`, nothing parks its deferred slices, which
   is what `/craftstep:wrap-up` does.
 
-Moving a `wrap-up` entry below an `added directly` one is my call; don't warn about kind.
+Moving a `slice` entry below an `added directly` one is my call; don't warn about kind.
 
 ### archive <entry>
 
