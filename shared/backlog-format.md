@@ -55,11 +55,14 @@ planning interview has to answer.
 ````
 
 - **Drafts** sit in `drafts/` and use `id: DRAFT-<n>`, `status: Draft`, and no `ordinal`.
-- **`title`** is always single-quoted, a `'` inside doubled (`'Don''t'`).
-- **`labels`** holds `slice` on an entry `/craftstep:wrap-up` cut from a feature — write
-  `labels: [slice]` — and is `[]` on any other entry a skill creates. To mark an entry that already
-  has labels, add `slice` to its list in the style the list is written in, and keep the others. If
-  I take the label off, the entry is `added directly` from then on.
+- **`title`** is single-quoted when a skill writes it, a `'` inside doubled (`'Don''t'`). The board
+  drops the quotes when it saves an entry, unless YAML needs them: compare a title by its value,
+  never by its quotes, and leave an unquoted title as it is unless you change it.
+- **`labels`** holds `slice` on an entry `/craftstep:wrap-up` cut from a feature — one item per
+  line, the way the board writes lists: `labels:`, then `  - slice` — and is `[]` on any other
+  entry a skill creates. To mark an entry that already has labels, add `slice` to its list in the
+  style the list is written in, and keep the others. If I take the label off, the entry is
+  `added directly` from then on.
 - **`dependencies`** lists IDs of other tasks (`dependencies: []` when there are none). One is met
   when that task's `status` is `Done`, wherever it is: `tasks/`, `archive/tasks/` or `completed/`.
   A task in any other column isn't met yet; one that can't be found, or was archived short of
