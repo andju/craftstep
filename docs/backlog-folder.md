@@ -27,6 +27,18 @@ records are Backlog.md decisions, `decision-3 - Pdf-rendering.md`. Nothing
 leaves the folder until you archive or delete it. A spike report has served its
 purpose once the design or spec it fed is written.
 
+### Archived content
+
+Skills never change, add or remove a file in `archive/` or `completed/`; only
+`/craftstep:backlog archive` moves one in, when you tell it to. They don't read
+what an archived file says either.
+
+**Don't archive a decision record the code cites.** Decision records are
+the one thing code comments may cite, and the skills look a record up by ID
+only in `decisions/`, so archiving one leaves those references pointing at
+nothing. To retire a decision, set its `status` to `superseded`, or write a
+record that supersedes it, and leave it where it is.
+
 ## Entries
 
 Each entry is one file, `task-12 - Export-invoices-as-PDF.md`: front matter,

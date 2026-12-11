@@ -27,6 +27,11 @@ ask me for the path rather than write into it.
 
 `config.yml`, and any file no skill names, are mine: leave them alone.
 
+**The archive** — `archive/` and `completed/` — is mine too. Never edit, create, move or delete a
+file in it; only `/craftstep:backlog archive` moves a file in, at my word. Never read what an
+archived file says: take only its file name, to number a new ID, and the `status:` line of a task
+that a dependency names. What I archived is out of every run's scope.
+
 **Documents** — findings documents and spike reports — are Backlog.md documents:
 
 - **Never overwrite one.** Whether a run starts a new document or adds to one is its skill's call;
