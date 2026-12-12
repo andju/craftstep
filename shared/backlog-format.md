@@ -69,6 +69,8 @@ planning interview has to answer.
   `Done`, never will be — until I take its ID out. A draft gets
   a new ID once it's promoted, so it can't be depended on: a dependency on a draft, or on something
   in the code, goes into the description instead.
+  A dependency is recorded only on the entry that waits. Never write into an entry — its
+  description or anywhere else — which entries wait on it.
 - **`documentation`** holds the decision record's path, relative to the repo root; leave the field
   out when there is none.
 - Fields I or the board added — `priority`, `milestone`, `references`, any label but `slice`, extra

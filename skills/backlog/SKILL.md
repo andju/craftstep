@@ -65,8 +65,11 @@ ask me for another, so that a title never names two entries.
 
 **Read code only to check a dependency.** A dependency on something in the code: confirm it exists
 with a Grep or Glob, nothing more, and say if it doesn't. A dependency on an entry: it must be a
-task — on a draft, say why it can't be one and record it in the description instead. A decision record: check the path exists; if I named it by
-title, ask me for the path.
+task — on a draft, say why it can't be one and record it in the description instead. A decision
+record: check the path exists; if I named it by title, ask me for the path. If I say an existing
+task waits on the new entry, that is that task's dependency, not something for the new entry's
+description: append the new ID to its `dependencies`, change nothing else in its file, and name
+it in the report.
 
 **Placement** — drafts have none. In the column the entry goes to: if it is empty, put the entry
 there without asking. If it holds only `slice` entries, put the new one at the end
@@ -131,7 +134,7 @@ with `rm` only on *drop*. Leave the dependent entries as they are; they're mine 
 
 Under 100 words: the backlog path; the entry added, moved, archived or dropped, by ID and title,
 and its column and position now; any dependency warning from step 2; for **add**, the open points
-recorded.
+recorded and any task whose `dependencies` gained the new ID.
 Then the next step, if the backlog isn't empty: `/craftstep:plan next`, or `/craftstep:plan <ID>`
 for a `To Do` entry I just added — `/craftstep:design-solution <ID>` instead for one in
 `Needs design` — in a fresh session. A draft has no next step until I move it to a column, and an
