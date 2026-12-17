@@ -1,15 +1,15 @@
 ---
-name: plan
-description: Plan a feature — interview me, push back on what won't work, then write an implementation-ready spec into its backlog entry and move it to In Progress. Writes the spec and stops; never implements.
+name: spec
+description: Write the spec for a feature — interview me, push back on what won't work, then write an implementation-ready spec into its backlog entry and move it to In Progress. Writes the spec and stops; never implements.
 argument-hint: "short description of the feature, a backlog entry's ID or title, or next for the first one in To Do"
 allowed-tools: Read, Grep, Glob, AskUserQuestion, Write, Edit, Bash(cat:*), Agent(Explore)
 disable-model-invocation: true
 ---
 
-We are planning a new feature (if that's empty, ask what we're building
+We are writing the spec for a new feature (if that's empty, ask what we're building
 before anything else): $ARGUMENTS
 
-**This skill writes one file: the backlog entry it plans.** The spec goes into it and it moves to
+**This skill writes one file: the backlog entry that holds the spec.** The entry moves to
 `In Progress`; a feature that isn't in the backlog yet gets a new entry. It never touches other
 entries, other files, `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth
 recording, propose it once you are done and let me apply it.
@@ -23,7 +23,7 @@ recording, propose it once you are done and let me apply it.
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
 
 **An entry this skill creates** starts its description with the origin line
-`Planned directly on <YYYY-MM-DD>.`, followed by the spec's feature, and never gets the `slice`
+`Created with its spec on <YYYY-MM-DD>.`, followed by the spec's feature, and never gets the `slice`
 label.
 
 ## Step 0 — Load this project's conventions
@@ -55,7 +55,7 @@ List every fact in one short block, each with the source that settled it.
 
 ## Step 1 — Settle what is already decided, then the scope
 
-**If my request points at a decision record or design to plan from** — named by path, or by ID
+**If my request points at a decision record or design to build the spec on** — named by path, or by ID
 as **By ID** above says, or pasted or attached in full — read it first. Never go looking for one.
 A record I did point you at has already settled things this skill would otherwise interview for:
 
@@ -66,14 +66,14 @@ A record I did point you at has already settled things this skill would otherwis
   was recorded under; add to that list rather than re-arguing it.
 - Interview strictly below its altitude: Anything the record settles is not a question.
 - Its risks describe operating the decision, not places the codebase might contradict this
-  spec. They don't belong in **When this plan is wrong**.
+  spec. They don't belong in **When this spec is wrong**.
 
 **A record whose status is `proposed` rests on an assumption nobody has tested.** Warn me before
 anything else: quote the assumption from its **Revisit if**, name the option that takes over if
 it fails, and say that a spec written now is built on it. Then ask me with AskUserQuestion, the
 assumption restated in the question itself: **stop** — so I can run `/craftstep:spike <record>` and
-finish the record first — or **plan anyway**. If I plan anyway, the assumption goes
-under **When this plan is wrong**, in the record's words.
+finish the record first — or **write the spec anyway**. If I choose that, the assumption goes
+under **When this spec is wrong**, in the record's words.
 
 **Check whether I asked for a backlog entry.** If the backlog folder step 0 found exists, grep `tasks/`
 and `drafts/` once, as **Reading it** above says. That grep is all you read of it until you know which
@@ -84,7 +84,7 @@ entry you need. I asked for an entry when my request is:
 - an entry's exact title, ignoring case.
 
 If my request comes close to a title without matching it, ask me with AskUserQuestion, the entry's
-ID and title in the question itself: **plan that entry**, or **plan my text as a new feature**.
+ID and title in the question itself: **write that entry's spec**, or **treat my text as a new feature**.
 Anything else is a feature description, and the rest of this section doesn't apply. Once you know
 the entry, read its file.
 
@@ -94,7 +94,7 @@ Name each `To Do` entry you skip for a dependency that never will be met, with i
 removing the ID from its `dependencies` unblocks it. Nothing qualifies — say so and stop.
 
 - The entry is the request. What it records as settled is not a question.
-- Acceptance criteria it has from before it was planned are requirements I set: the spec's
+- Acceptance criteria it has from before it got its spec are requirements I set: the spec's
   criteria must cover each one. One that conflicts with the code, the record or my request is
   settled in the interview, never dropped or merged silently at step 4.
 - It was written against the code as it was then: check what it assumes against the code as it is
@@ -103,13 +103,13 @@ removing the ID from its `dependencies` unblocks it. Nothing qualifies — say s
 - **`status: Needs design`** — the approach is still to be designed, and that comes first. Say so
   before anything else, then ask me with AskUserQuestion, the entry's ID and title in the question
   itself: **stop** — so I can run `/craftstep:design-solution <ID>`, which writes the record, links
-  it into the entry and moves it to `To Do` — or **plan anyway**. If I plan anyway, the approach is
-  settled in the interview like any other open point.
-- **`status: Later`** — I parked it: its approach is settled, but it isn't to be planned yet. Say
-  so, then ask me the same way: **stop**, or **plan anyway**.
+  it into the entry and moves it to `To Do` — or **write the spec anyway**. If I choose that, the
+  approach is settled in the interview like any other open point.
+- **`status: Later`** — I parked it: its approach is settled, but it isn't to get its spec yet. Say
+  so, then ask me the same way: **stop**, or **write the spec anyway**.
 - **It holds an implementation plan**, and isn't `Done` — in `In Progress`, or moved out of it
   since — so this run is a revision pass: see below. Its acceptance criteria are that earlier
-  spec's, not requirements I set before planning.
+  spec's, not requirements I set before it got its spec.
 - **A draft** — I'm still clarifying it, and a draft holds no spec. Say so and stop: point me at
   `/craftstep:backlog move <ID> to To Do`.
 - **`status: Done`** — it's closed; anything left of it was parked as entries of its own. Say so
@@ -171,7 +171,7 @@ production data holds, how another system behaves.
 
 Ask me for such a fact; don't infer it from the code that writes the data. Where a read-only query
 or command would settle it, put it in your question and wait for the result. Don't park it under
-**When this plan is wrong** either: the implementer checks that section against the code, and the
+**When this spec is wrong** either: the implementer checks that section against the code, and the
 code can't show it.
 
 ## Step 3 — Push back
@@ -222,14 +222,14 @@ fill the entry's acceptance criteria section, as the format above says:
 - **Deferred** — every slice cut from this spec, at any step, that is still meant to be built,
   in the order it should be built. Per slice: a title, what it covers, the requirements the
   interview already settled, what it depends on, whether its approach still has to be designed,
-  and why it was cut. `/craftstep:wrap-up` moves these to the backlog and a later run plans from
-  them, so each stands alone without the rest of this spec. The implementer builds none of it. If
-  nothing was cut, say so.
+  and why it was cut. `/craftstep:wrap-up` moves these to the backlog and a later run writes a
+  spec from them, so each stands alone without the rest of this spec. The implementer builds none
+  of it. If nothing was cut, say so.
   Entries that depend on this one need nothing from you or me: `/craftstep:wrap-up` adds the parked
   slices to their `dependencies` before it closes this entry. Don't ask about them or leave me a
   follow-up for them.
-- **When this plan is wrong** — name the specific places you're least confident the
-  codebase matches the plan, then state the rule: if reality contradicts this spec, stop
+- **When this spec is wrong** — name the specific places you're least confident the
+  codebase matches the spec, then state the rule: if reality contradicts this spec, stop
   and report the contradiction rather than improvising around it. Only take uncertainty
   about the codebase, not decisions nobody made.
 

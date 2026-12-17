@@ -48,9 +48,9 @@ then its text under `## Description`. Its `status` is its column on the board:
 |---|---|
 | — (in `drafts/`) | is still being clarified |
 | `Needs design` | needs its approach chosen in a decision record |
-| `Later` | has its approach settled, but isn't to be planned yet |
-| `To Do` | is ready to plan |
-| `In Progress` | is planned: it holds the spec and the implementation log |
+| `Later` | has its approach settled, but isn't to get its spec yet |
+| `To Do` | is ready for a spec |
+| `In Progress` | holds its spec and its implementation log |
 | `Done` | is closed; spec and log stay in it as the record |
 
 Besides Backlog.md's own fields, the skills use:
@@ -62,16 +62,16 @@ Besides Backlog.md's own fields, the skills use:
 | `dependencies` | IDs of entries that have to be done first; a dependency on code goes into the description |
 | `documentation` | its decision record's path |
 
-### A planned entry
+### An entry with a spec
 
-A planned entry holds its spec and log in the sections the board shows on a
+An entry with a spec holds its spec and log in the sections the board shows on a
 task page:
 
 | Section | Holds |
 |---|---|
-| Description | where the entry came from, then the spec's feature: what is being built, and the requirements. It replaces the request the entry held before it was planned |
+| Description | where the entry came from, then the spec's feature: what is being built, and the requirements. It replaces the request the entry held before it got its spec |
 | Acceptance Criteria | the spec's checkable statements of done, ticked as they are proven |
-| Implementation Plan | the rest of the spec: approach, rejected alternatives, work items, tests, docs, reuse, deferred slices, and where the plan may be wrong |
+| Implementation Plan | the rest of the spec: approach, rejected alternatives, work items, tests, docs, reuse, deferred slices, and where the spec may be wrong |
 | Implementation Notes | the implementation log: the decisions you took, what the runs found, where the last one stopped |
 | Final Summary | once wrapped up: what was built, dropped and parked |
 
@@ -86,7 +86,7 @@ backlog/docs/spikes/
 ```
 
 Entries, specs, logs and decision records then travel with the code: an entry
-planned on a feature branch is there for `/craftstep:implement` in any
+given its spec on a feature branch is there for `/craftstep:implement` in any
 worktree, and stays off `main` until the branch is merged. Remove a line to
 share more — committed findings let a teammate run `/craftstep:fix` on your
 review.

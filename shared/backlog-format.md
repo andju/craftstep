@@ -2,15 +2,15 @@
 column is its `ordinal` — lowest first; entries without an ordinal come after those with one, by
 `created_date`.
 
-- **`drafts/`** — entries I'm still clarifying, `status: Draft`. Not planned, not ordered, not on
+- **`drafts/`** — entries I'm still clarifying, `status: Draft`. No spec, no ordinal, not on
   the board's columns.
 - **`tasks/`** — every other entry, in one of five columns:
   - `Needs design` — the approach still has to be chosen in a decision record. An entry deferred
     before it was designed stays here.
-  - `Later` — the approach is settled, but the entry isn't to be planned yet: `/craftstep:plan
+  - `Later` — the approach is settled, but the entry isn't to get its spec yet: `/craftstep:spec
     next` never takes it.
-  - `To Do` — ready to plan: `/craftstep:plan next` takes the first one whose dependencies are met.
-  - `In Progress` — planned: `/craftstep:plan` wrote its spec into it, and `/craftstep:implement`
+  - `To Do` — ready for a spec: `/craftstep:spec next` takes the first one whose dependencies are met.
+  - `In Progress` — has its spec: `/craftstep:spec` wrote its spec into it, and `/craftstep:implement`
     works from it until `/craftstep:wrap-up` closes it.
   - `Done` — closed.
 - **`archive/tasks/`**, **`completed/`** and **`archive/drafts/`** — entries archived from the
@@ -49,8 +49,8 @@ ordinal: <number>
 <the origin line, as the skill writing the entry gives it>
 
 What the entry covers, the requirements already settled, and why it's wanted — complete enough that
-`/craftstep:plan` can start from this entry alone. Then any open points, each one a question the
-planning interview has to answer.
+`/craftstep:spec` can start from this entry alone. Then any open points, each one a question the
+spec interview has to answer.
 <!-- SECTION:DESCRIPTION:END -->
 ````
 

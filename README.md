@@ -64,7 +64,7 @@ Pick the path that fits the change:
 | **Feature** — the everyday case: worth a spec and a review, with the approach clear | [the feature path](#a-feature-end-to-end) |
 | **Complex feature** — the approach itself is open, or expensive to reverse | `design-solution`, with `spike` for what only running code answers; then the feature path |
 | **Bug** — you don't know the cause | `diagnose`, then `fix` |
-| **Next from the backlog** | `plan next`, then the feature path |
+| **Next from the backlog** | `spec next`, then the feature path |
 | **Park a feature for later** | `backlog add` |
 
 Every step hands over through a file, not a context window, so each one can
@@ -81,10 +81,10 @@ to commit. You can follow all of it on a kanban board if you like — see
 Optionally, start on a feature branch: it keeps the spec, the review findings
 and the half-finished code off `main` until you're happy with all three.
 
-1. **Plan.** Describe the feature; it interviews you and writes a spec into
+1. **Spec.** Describe the feature; it interviews you and writes a spec into
    the feature's backlog entry, which moves to `In Progress`.
    ```
-   /craftstep:plan Add user authentication with OAuth
+   /craftstep:spec Add user authentication with OAuth
    ```
 2. **Review the spec.** Read it in the entry, comment where it's wrong
    (`<!-- Is this correct? -->`), and ask Claude to work your comments in.
@@ -117,7 +117,7 @@ and the half-finished code off `main` until you're happy with all three.
 | [`setup`](docs/steps.md#setup) | `.claude/project.md` | Haiku |
 | [`design-solution <problem>`](docs/steps.md#design-solution) | a decision record | Opus, or Fable for a one-way door (xhigh) |
 | [`spike <question>`](docs/steps.md#spike) | a spike report | Sonnet, or Opus (medium) |
-| [`plan <feature>`](docs/steps.md#plan) | a spec, in the feature's backlog entry | Opus (xhigh) |
+| [`spec <feature>`](docs/steps.md#spec) | a spec, in the feature's backlog entry | Opus (xhigh) |
 | [`implement`](docs/steps.md#implement) | code gated and checked against the spec; a log of what you decided, in the entry | Opus (high–xhigh) |
 | [`review-code <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh) |
 | [`review-tests <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh–max) |

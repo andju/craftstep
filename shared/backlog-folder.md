@@ -19,7 +19,7 @@ ask me for the path rather than write into it.
 
 | Path | Holds | Written by |
 |---|---|---|
-| `tasks/`, `drafts/` | backlog entries; an entry in `In Progress` holds its spec too | `/craftstep:backlog`, `plan`, `implement`, `wrap-up`, `design-solution` |
+| `tasks/`, `drafts/` | backlog entries; an entry in `In Progress` holds its spec too | `/craftstep:backlog`, `spec`, `implement`, `wrap-up`, `design-solution` |
 | `docs/findings/` | findings documents | the reviews and `diagnose`; `fix` ticks them off |
 | `docs/spikes/` | spike reports | `spike` |
 | `decisions/` | decision records, unless the repo keeps its own elsewhere | `design-solution` |

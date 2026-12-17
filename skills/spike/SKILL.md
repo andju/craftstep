@@ -80,7 +80,7 @@ checkout this session started in, not the spike's worktree.
 
 The report is a working document, not a record: it serves the design or spec it feeds, whatever has
 to outlive it is carried into that document, and afterwards it is mine to archive or delete. It
-stands on its own, for `/craftstep:design-solution` and `/craftstep:plan` to read when I point
+stands on its own, for `/craftstep:design-solution` and `/craftstep:spec` to read when I point
 them at it:
 
 - **Question** — as agreed in step 1, with what was to count as an answer.
@@ -104,7 +104,7 @@ branch this run created. Update the report's last section to match.
 ## Step 7 — Report
 
 In chat, under 150 words: the question, the answer, what it rests on and what it doesn't show, and
-the report's ID and path. Code worth keeping is rebuilt properly, through `/craftstep:plan`. Where
+the report's ID and path. Code worth keeping is rebuilt properly, through `/craftstep:spec`. Where
 the question came from a `proposed` record, end with the command that finishes it:
 `/craftstep:design-solution <record> <report's ID>` — the record by the ID or path I gave — in a
 fresh session.

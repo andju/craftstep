@@ -1,6 +1,6 @@
 ---
 name: design-solution
-description: Design a solution before anything gets planned — interview me, weigh genuinely different options against criteria we agree, then recommend one and write the decision record; or revise a proposed record once a spike has tested what it rests on. Started from a backlog entry, links the record into it. Never writes a spec or code.
+description: Design a solution before anything gets a spec — interview me, weigh genuinely different options against criteria we agree, then recommend one and write the decision record; or revise a proposed record once a spike has tested what it rests on. Started from a backlog entry, links the record into it. Never writes a spec or code.
 argument-hint: "the problem this run settles, a backlog entry's ID or title, or a proposed record to revise; blank asks"
 allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion, Agent(Explore)
 disable-model-invocation: true
@@ -79,10 +79,10 @@ the backlog whole. Remember its ID: step 6 writes back to it.
 - **A draft** (its file is under `drafts/`) — I'm still clarifying it. Say so and stop: point me at
   `/craftstep:backlog move <ID> to Needs design`.
 - **`status: In Progress`** — its spec is written already, so a design comes too late for it. Say
-  so and stop: point me at `/craftstep:plan <ID>` to revise the spec.
+  so and stop: point me at `/craftstep:spec <ID>` to revise the spec.
 - **`status: Done`** — it's built. Say so and stop.
 - **Its `documentation` already names a record under `decisions`** — the design is done. Say so and
-  stop: point me at `/craftstep:plan <ID>`, or at `/craftstep:design-solution <record>` while
+  stop: point me at `/craftstep:spec <ID>`, or at `/craftstep:design-solution <record>` while
   that record is `proposed`.
 - **Otherwise the entry is the problem statement.** What it records as settled is a constraint, not
   a question; its open points are where the step 2 interview starts. It was written against the
@@ -235,7 +235,7 @@ none, `NNNN-<short-title>.md`, numbered after the highest existing record.
 On a revision pass, rewrite the record I named instead — same file, same number, never a second
 record.
 
-The record is what `/craftstep:plan` reads when I point it at one, so it has to stand on its own:
+The record is what `/craftstep:spec` reads when I point it at one, so it has to stand on its own:
 
 - **Title, date, status** — the front matter, in the backlog's `decisions/`. `proposed` while
   step 5 named an untested assumption; `accepted` otherwise. A revision pass sets the date to
@@ -282,8 +282,8 @@ run, each command in a fresh session of its own:
   <report>`. Where something else can — a sign-off, a vendor's answer — name that check, then
   `/craftstep:design-solution <record>` for once I've added its result to the
   record.
-- **`accepted`** — `/craftstep:plan <ID>` when the run started from a backlog entry, so the spec
-  is tied to the entry; `/craftstep:plan <record>` otherwise.
+- **`accepted`** — `/craftstep:spec <ID>` when the run started from a backlog entry, so the spec
+  is tied to the entry; `/craftstep:spec <record>` otherwise.
 
 Name a record by its ID where it is in the backlog's `decisions/`, by its path anywhere else, and
 a spike report by its ID.

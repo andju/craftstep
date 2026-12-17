@@ -85,9 +85,9 @@ Edit the shared file, never a copy; a skill adds only what is its own policy.
 - `shared/backlog-folder.md` — where the backlog folder is, what it holds, and
   the documents' file format; used by every skill.
 - `shared/backlog-format.md` — the entries' file format; used by `backlog`,
-  `plan` and `wrap-up`.
-- `shared/spec-format.md` — how a planned entry holds its spec and log; used by
-  `plan`, `implement` and `wrap-up`.
+  `spec` and `wrap-up`.
+- `shared/spec-format.md` — how an entry holds its spec and log; used by
+  `spec`, `implement` and `wrap-up`.
 - `shared/findings-format.md` — the findings documents' format; written by
   `diagnose`, `review-code` and `review-tests`, read by `fix`.
 

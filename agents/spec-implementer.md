@@ -60,7 +60,7 @@ as PARTIAL alongside the question.
 ## The spec is read-only
 
 You may mark work items done — `1. [ ]` becomes `1. [x]` — in the implementation plan.
-Do not change anything else in the entry: not the rest of the plan, not the description,
+Do not change anything else in the entry: not the rest of the spec, not the description,
 not the acceptance criteria or their boxes, not the front matter! A spec you disagree with
 is a BLOCKED report. Say what the code showed, quote the spec's own wording beside it, and
 stop. The log is your caller's to write, never yours.
@@ -79,7 +79,7 @@ into the comment or doc itself, in its own words.
 Read all three sections in full before touching anything, including the parts that read as
 context: **Rejected alternatives** and **Reuse** are routes already turned down — don't
 re-litigate them; **Deferred** is work this spec excludes — build none of it; **When
-this plan is wrong** is what Step 2 checks. Then read the log, if the entry holds one.
+this spec is wrong** is what Step 2 checks. Then read the log, if the entry holds one.
 
 Your caller has already confirmed the spec exists and that your scope is covered by
 it. Implement nothing the spec doesn't contain.
@@ -87,15 +87,15 @@ it. Implement nothing the spec doesn't contain.
 If work items are already marked when you start, this is a resumed run. Skip those, say
 which, and start at the first unmarked one. Step 2 still applies.
 
-## Step 2 — Check the plan against the code before changing any of it
+## Step 2 — Check the spec against the code before changing any of it
 
-Before the first edit, confirm what the plan stands on, and report in one short
+Before the first edit, confirm what the spec stands on, and report in one short
 block:
 
 - Every file, symbol, directory and dependency the **Work items** in your scope name — does it
   exist, and does its interface still match what the spec assumes? Where an item names
   an existing unit to build on, does the extension it describes still fit?
-- The spots **When this plan is wrong** flags as least confident. That section was
+- The spots **When this spec is wrong** flags as least confident. That section was
   written to be checked here.
 
 If reality contradicts the spec, stop — that is the spec's own instruction, and it

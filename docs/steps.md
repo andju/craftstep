@@ -8,8 +8,8 @@ Line-ups change faster than the demands of a step do, so when the
 recommendation dates, the first part still tells you what to pick.
 
 - [Setup](#setup)
-- [Plan](#plan)
-  - [Plan from the backlog](#plan-from-the-backlog)
+- [Spec](#spec)
+  - [Spec from the backlog](#spec-from-the-backlog)
 - [Review the spec](#review-the-spec)
 - [Implement](#implement)
 - [Review code and tests](#review-code-and-tests)
@@ -40,10 +40,10 @@ what's missing, leaving the sections you already have untouched.
 judgement. It reads the repo, proposes, and writes one short file — every value
 passes your acceptance before it lands, so a wrong guess costs a keystroke.
 
-## Plan
+## Spec
 
 ```
-/craftstep:plan Add user authentication with OAuth
+/craftstep:spec Add user authentication with OAuth
 ```
 
 It interviews you to clarify open points and writes an implementation-ready
@@ -53,37 +53,37 @@ point at which to change your mind: a wrong assumption caught in the spec costs
 a sentence, the same one caught later costs a rewrite. Where a decision rests on
 what your production data holds, it asks you, with the query that settles it.
 
-Plan is for features. A review finding goes to [Fix](#fix), and a bug you
+Spec is for features. A review finding goes to [Fix](#fix), and a bug you
 found yourself to [Diagnose](#diagnose), which turns it into a finding.
 
-### Plan from the backlog
+### Spec from the backlog
 
-To plan the next entry in the [backlog](backlog-folder.md#entries) instead
-of a description, start a fresh session:
+To write the spec for the next entry in the [backlog](backlog-folder.md#entries)
+instead of a description, start a fresh session:
 
 ```
-/craftstep:plan next
+/craftstep:spec next
 ```
 
 `next` takes the first entry in `To Do` whose dependencies are done; give an
 entry's ID or title instead to pick that one. The entry stands in for the
 feature description, so what it records as settled isn't asked again, and the
 spec is written into it. From there the feature path runs unchanged. Name an
-entry that is already in `In Progress` and Plan revises its spec.
+entry that is already in `In Progress` and Spec revises the spec it holds.
 
-An entry in `Needs design` still needs its approach chosen. Name one and Plan
+An entry in `Needs design` still needs its approach chosen. Name one and Spec
 stops and points you to [Design solution](#design-a-backlog-entry) first.
 
 **Recommended model: Opus (xhigh).** What it needs from a model: completeness,
 and the nerve to push back. The spec is executed literally by the next step, so
 it has to be right about the codebase and complete enough that nothing is left
-to decide later — and the interview has to push back where the plan won't work.
+to decide later — and the interview has to push back where the spec won't work.
 Those two degrade before anything else does on a smaller model, and a spec that
 hedges still reads fine.
 
 ## Review the spec
 
-Open the entry Plan named — its file, `backlog/tasks/task-12 - ….md`, or its
+Open the entry Spec named — its file, `backlog/tasks/task-12 - ….md`, or its
 task page on the board — review the spec, add comments if needed
 (e.g., `<!-- Revisit if this statement is correct. -->`) and ask Claude Code to
 review your comments. If you are using Visual Studio Code, I recommend the extension
@@ -185,9 +185,9 @@ a regression test goes in only where it fits the project's existing tests, and
 when that's in doubt, it asks too.
 
 A fix too large for one run — one that needs design decisions or several steps
-— is left open as needing you. Once Fix has confirmed the defect, plan it with
-[Plan](#plan), described as the change to make. Plan doesn't take a finding
-itself: it would build on a claim nobody checked.
+— is left open as needing you. Once Fix has confirmed the defect, write its
+spec with [Spec](#spec), described as the change to make. Spec doesn't take a
+finding itself: it would build on a claim nobody checked.
 
 Each run ticks its finding off in the checklist — fixed, not a defect, or left
 open because it needs you. One finding per run, each in a fresh session, since
@@ -217,9 +217,9 @@ when there are several — in four steps:
    and finish them, defer them, or drop them as no longer needed — item by item
    if you like. Dropped ones are named in the report and the commit message.
 2. **Parks what the spec deferred.** Every slice under the spec's **Deferred**
-   heading becomes a new entry in the backlog, complete enough to plan from
-   on its own, with the decisions from the implementation log in the entries
-   they bear on. Work items you deferred become one more entry, the
+   heading becomes a new entry in the backlog, complete enough to write a spec
+   from on its own, with the decisions from the implementation log in the
+   entries they bear on. Work items you deferred become one more entry, the
    feature's remainder, placed ahead of the slices.
 3. **Closes the feature's entry.** It moves to `Done` with a final summary of
    what was built, dropped and parked; the spec and log stay in it as the
@@ -238,8 +238,8 @@ nothing in it is a call the spec hasn't already made.
 ## Backlog
 
 Wrap-up parks every slice a feature deferred in the
-[backlog](backlog-folder.md#entries), and `plan next` takes them out again —
-see [Plan from the backlog](#plan-from-the-backlog). Not everything in the
+[backlog](backlog-folder.md#entries), and `spec next` takes them out again —
+see [Spec from the backlog](#spec-from-the-backlog). Not everything in the
 backlog has to come from a wrap-up. Park a whole feature there by hand:
 
 ```
@@ -248,10 +248,10 @@ backlog has to come from a wrap-up. Park a whole feature there by hand:
 
 A short interview records what it covers, what you've already settled, why
 it's wanted and what it depends on — no spec, and no guesses: anything
-unsettled goes in as an open point for the planning interview. It goes to
-`To Do`, unless you say its approach still has to be designed — then to `Needs design`.
-Ask for `Later` or the drafts, and it goes there instead. It isn't
-split either; an entry can be bigger than one spec, and `/craftstep:plan`
+unsettled goes in as an open point for the spec interview. It goes to
+`To Do`, unless you say its approach still has to be designed — then to
+`Needs design`. Ask for `Later` or the drafts, and it goes there instead. It
+isn't split either; an entry can be bigger than one spec, and `/craftstep:spec`
 settles the size when it gets there, sending the slices it cuts back through
 wrap-up.
 
@@ -264,8 +264,8 @@ be managed.
 
 **Recommended model: Sonnet.** What it needs from a model: restraint, not
 depth. The interview has to write down what you said and leave the gaps open
-rather than fill them with a plausible guess — and stop short of planning.
-Moving and dropping entries are mechanical.
+rather than fill them with a plausible guess — and stop short of writing a
+spec. Moving and dropping entries are mechanical.
 
 ## Diagnose
 
@@ -303,7 +303,7 @@ will ask you to justify a year from now.
 It interviews you, agrees the criteria *before* weighing anything, puts
 genuinely different options against them, and recommends one — writing a
 decision record under `decisions`: the backlog's `decisions/`, where the board
-shows it, unless your repo keeps its records elsewhere. Run `/craftstep:plan`
+shows it, unless your repo keeps its records elsewhere. Run `/craftstep:spec`
 (in a fresh session) next, and use the record as input. From there the feature
 path runs unchanged.
 
@@ -321,7 +321,7 @@ Give its ID or title instead of a problem:
 
 The entry becomes the problem statement. Once the record is written, it is
 linked into the entry and the entry moves to the end of `To Do` — so
-`/craftstep:plan next` reaches it with the decision already made.
+`/craftstep:spec next` reaches it with the decision already made.
 
 **Recommended model: Opus, or Fable for a one-way door (xhigh).** What it needs
 from a model: judgement nothing will check, and restraint. Nothing downstream
@@ -347,9 +347,9 @@ It agrees the question with you — and what result means yes, no or inconclusiv
 — before writing anything, then builds the least that answers it in a separate
 git worktree, so your working tree is never touched. The result is a spike
 report, a new document in the backlog's `docs/spikes/`: the answer, the
-evidence, and what the spike doesn't show. The code is thrown away; anything worth keeping
-is rebuilt through `/craftstep:plan`. Point `/craftstep:design-solution` or
-`/craftstep:plan` at the report to use it.
+evidence, and what the spike doesn't show. The code is thrown away; anything
+worth keeping is rebuilt through `/craftstep:spec`. Point
+`/craftstep:design-solution` or `/craftstep:spec` at the report to use it.
 
 ### Finishing a proposed design
 

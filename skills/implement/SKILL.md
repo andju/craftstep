@@ -1,12 +1,12 @@
 ---
 name: implement
-description: Implement an agreed spec — one work item at a time, verifying each, stopping when the codebase contradicts the plan.
+description: Implement an agreed spec — one work item at a time, verifying each, stopping when the codebase contradicts the spec.
 argument-hint: "optional — the entry's ID when several are In Progress, and which work items; blank implements all of it"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion, Agent(spec-implementer), SendMessage
 disable-model-invocation: true
 ---
 
-We are implementing a spec that `/craftstep:plan` wrote into a backlog entry and I reviewed.
+We are implementing a spec that `/craftstep:spec` wrote into a backlog entry and I reviewed.
 Scope for this run (if that's empty, implement the whole spec): $ARGUMENTS
 
 You are the orchestrator, running in my session, and **every step in this file is yours**.
@@ -20,7 +20,7 @@ CLAUDE.md.
 wait. Never improvise around it, re-scope an item to dodge it, or duplicate code to route
 around it.
 
-## The planned entry
+## The entry and its spec
 
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
 
@@ -71,8 +71,8 @@ Write it at three moments, adding the section at the first:
 says and state it with its source, then grep `tasks/` once for `^(id|title|status):` with file
 names. The entry is the one the scope names by ID or title, else the one in `In Progress`:
 
-- **None in `In Progress`, and none named** — nothing is planned: say so and stop, pointing me at
-  `/craftstep:plan`.
+- **None in `In Progress`, and none named** — no entry has a spec: say so and stop, pointing me at
+  `/craftstep:spec`.
 - **Several, and none named** — ask me which, with AskUserQuestion, naming each by ID and title.
 - **One I named that isn't in `In Progress`**, or an entry without an implementation plan — it has
   no spec to implement: say so and stop.

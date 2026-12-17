@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQ
 disable-model-invocation: true
 ---
 
-We are closing out a feature that was planned and implemented. Notes for this run (may be
+We are closing out a feature whose spec was implemented. Notes for this run (may be
 empty): $ARGUMENTS
 
 **This skill writes only backlog entries:** new ones for the deferred work, the `dependencies` of
@@ -28,7 +28,7 @@ you are done and let me apply it.
 **Entries this skill writes** are tasks, never drafts — leave `drafts/` alone. Each gets the
 `slice` label, and its description starts with the origin line
 `Cut from <the feature it was cut from> (<ID of the entry it implemented>) on <YYYY-MM-DD>.`, so
-either end leads to the other. The description must stand alone — `/craftstep:plan` starts from it
+either end leads to the other. The description must stand alone — `/craftstep:spec` starts from it
 with nothing else — and says why the slice was deferred.
 
 ## Step 0 — Load this project's conventions
@@ -43,7 +43,7 @@ ID, else the one in `In Progress`:
 
 - **None in `In Progress`, and none named** — say so and stop: there is nothing to wrap up.
 - **Several, and none named** — ask me which, with AskUserQuestion, naming each by ID and title.
-- **One I named that isn't in `In Progress`** — it isn't a planned feature: say so and stop.
+- **One I named that isn't in `In Progress`** — it isn't a feature in progress: say so and stop.
 
 Read its file once, in full: the spec, and the implementation notes `/craftstep:implement` may have
 left — the decisions I took during implementation, what the runs found, and in **State** why any
@@ -74,7 +74,7 @@ What goes into the backlog, in this order, each entry given a column and a place
 
 **Entries that depend on this feature's entry wait for the parked work too.** An entry that depends
 on it waited for the whole feature, and the work parked here is part of it — but
-`/craftstep:plan next` counts a dependency met once its `status` is `Done`, which step 3 sets. So
+`/craftstep:spec next` counts a dependency met once its `status` is `Done`, which step 3 sets. So
 every entry in `tasks/` that depends on this feature's entry must also depend on each entry this run
 parked: append their IDs to its `dependencies`, skipping any it already lists. Find them with one
 grep of `tasks/` for the ID as a list item (`^\s*- <ID>\s*$`), then read each match's front matter to
@@ -98,10 +98,10 @@ this run is listed by the ID you just gave it; `documentation` holds the record 
 that slice.
 
 Carry each slice across as the spec states it; don't re-scope, merge or improve one. A slice too
-thin to plan from is completed from the rest of the spec — its **feature** (the description, below
-its origin line), **Approach** and **Rejected alternatives** — never from guesswork: what the spec
-doesn't say goes in as an open point for the planning interview. A logged decision or finding that
-bears on an entry goes into it as settled, with its date.
+thin to write a spec from is completed from the rest of the spec — its **feature** (the
+description, below its origin line), **Approach** and **Rejected alternatives** — never from
+guesswork: what the spec doesn't say goes in as an open point for the spec interview. A logged
+decision or finding that bears on an entry goes into it as settled, with its date.
 
 Nothing deferred — say so, and change no other entry.
 
@@ -117,7 +117,7 @@ entries carry what is left:
   built; the work items dropped; and the entries parked, by ID and title. Under 120 words.
 
 Nothing else in it changes: the description, the spec and the log stay as they are, as the record
-of what was planned and decided.
+of what the spec intended and what was decided.
 
 ## Step 4 — Report, then the commit message
 
@@ -128,7 +128,7 @@ column each new one went to; the entries whose dependencies gained the new entri
 that depends on the closed entry; the work items dropped; any work item that was neither finished,
 parked nor dropped; any fact in `.claude/project.md` or CLAUDE.md worth adding, changing or
 removing — one this run found missing, wrong or out of date. Then the next step, if the backlog
-holds one: `/craftstep:plan next`, in a fresh session.
+holds one: `/craftstep:spec next`, in a fresh session.
 
 **The commit message**, in a fenced block, as the last thing in the message — outside the 150
 words. Draft it now, not earlier: text printed between tool calls, or just before a question, may
@@ -139,5 +139,5 @@ never reach me, so this is the only place it appears and nothing follows it.
 - **Content** — a subject line for what the change does, then a body with the why, drawn from the
   spec's **feature** and **Approach** as you read them in step 1, plus each logged decision that
   changed what was built, the work items dropped, and what my notes asked for.
-- **Claim only what you saw.** The spec says what was planned, not what was proven in this session:
+- **Claim only what you saw.** The spec says what was intended, not what was proven in this session:
   don't write "all tests pass" or "meets the acceptance criteria" unless my notes say so.

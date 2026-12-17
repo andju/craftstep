@@ -36,7 +36,7 @@ remote_operations: false
 - **New tasks** created or promoted on the board land in `To Do`, Backlog.md's
   default — the column `/craftstep:backlog add` uses too. If an entry's
   approach still has to be designed, move it to `Needs design`; if it isn't to
-  be planned yet, to `Later`.
+  get its spec yet, to `Later`.
 - **`check_active_branches`** and **`remote_operations`** keep the board on
   your current checkout, which is what the skills see. Left on, the board
   shows task states from other branches and runs `git fetch`.
@@ -76,15 +76,15 @@ there's nothing to reload or sync.
 
 | You want to | On the board | With a skill |
 |---|---|---|
-| Plan the next entry | — | `/craftstep:plan next` takes the first entry in `To Do` whose dependencies are done, writes its spec into it and moves it to `In Progress` |
-| Review a spec | Open the task: its Acceptance Criteria and Implementation Plan | `/craftstep:plan <ID>` works your edits and comments in |
+| Write the next entry's spec | — | `/craftstep:spec next` takes the first entry in `To Do` whose dependencies are done, writes its spec into it and moves it to `In Progress` |
+| Review a spec | Open the task: its Acceptance Criteria and Implementation Plan | `/craftstep:spec <ID>` works your edits and comments in |
 | See how far implementation got | The ring on the card counts the acceptance criteria proven so far | `/craftstep:implement` ticks them |
 | Close a feature | — | `/craftstep:wrap-up` parks its deferred slices and moves it to `Done` |
 | Change priorities | Drag a card within its column | `/craftstep:backlog move <entry> to <position>`, e.g. `to the top` |
 | Move an entry to another column | Drag its card there | `/craftstep:backlog move <entry> to <column>` |
 | Park an idea you haven't thought through | New draft, on the Drafts page | `/craftstep:backlog add` and pick Draft |
-| Make a draft plannable | Promote it; it lands in `To Do` | `/craftstep:backlog move <draft> to To Do` |
-| Hold back an entry that's ready to plan | Drag it to `Later` | `/craftstep:backlog move <entry> to Later` |
+| Make a draft ready for a spec | Promote it; it lands in `To Do` | `/craftstep:backlog move <draft> to To Do` |
+| Hold back an entry that's ready for a spec | Drag it to `Later` | `/craftstep:backlog move <entry> to Later` |
 | Add an entry | New task; it lands in `To Do` | `/craftstep:backlog add`, which interviews you first |
 | Archive an entry | Archive it | `/craftstep:backlog archive <entry>`, which names the entries depending on it and archives it once you confirm |
 | Delete an entry | — | `/craftstep:backlog drop <entry>`, which names the entries depending on it and deletes it once you confirm |
@@ -96,7 +96,7 @@ there's nothing to reload or sync.
 Some things to know:
 
 - **`In Progress` belongs to the skills.** An entry gets there when
-  `/craftstep:plan` writes its spec into it, and leaves for `Done` through
+  `/craftstep:spec` writes its spec into it, and leaves for `Done` through
   `/craftstep:wrap-up`. Dragging a card into `In Progress` gives
   `/craftstep:implement` nothing to work from, and dragging it straight to
   `Done` skips the wrap-up.
@@ -105,11 +105,12 @@ Some things to know:
 - **The `slice` label** marks the entries `/craftstep:wrap-up` cut from a
   feature; the first line of each names the feature. Take the label off and
   the skills treat the entry as one you added directly.
-- **Edit an entry's text freely** on its task page. When `/craftstep:plan`
-  plans from an entry it reads all of it, so acceptance criteria or notes you
-  add there count. When you edit a spec, keep each acceptance criterion on one
-  line; comments such as `<!-- Is this correct? -->` survive the board. Feel free to populate the fields the skills don't use — like milestone,
-  priority, labels other than `slice`, or assignees.
+- **Edit an entry's text freely** on its task page. When `/craftstep:spec`
+  writes the spec for an entry it reads all of it, so acceptance criteria or
+  notes you add there count. When you edit a spec, keep each acceptance
+  criterion on one line; comments such as `<!-- Is this correct? -->` survive
+  the board. Feel free to populate the fields the skills don't use — like
+  milestone, priority, labels other than `slice`, or assignees.
 - **Retitling renames the file.** The skills find entries, documents and
   decision records by their front matter, so nothing they do breaks — but an
   entry's `documentation` holds a decision record's path: update it after you
