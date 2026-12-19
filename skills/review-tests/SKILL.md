@@ -23,6 +23,10 @@ propose it once you are done and let me apply it.
 
 !`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
 
+## How a review reads
+
+!`cat '${CLAUDE_PLUGIN_ROOT}/shared/review-pass.md'`
+
 ## Step 0 — Load this project's conventions
 
 Resolve each fact independently; the first source that settles it wins:
@@ -33,15 +37,13 @@ Resolve each fact independently; the first source that settles it wins:
    section or key are all normal.
 3. **The repo itself** — manifest, runner and coverage config, CI workflows, test layout.
 
-What each fact does here, and how to infer it from the repo:
+What each fact does here:
 
 - **backlog** — where the review is written, and a folder the review set leaves out: as **Where it
   is** above says.
 - **tests** — the tiers, what belongs in each, file naming. Both the review set and the tier a
-  missing test belongs in. Infer from runner config, CI and language convention; confirm by
-  globbing.
-- **commands** — how each tier is run, for the enforcement lens. You never run them here. Infer
-  from manifest scripts and CI.
+  missing test belongs in.
+- **commands** — how each tier is run, for the enforcement lens. You never run them here.
 - **reuse** — shared units, including fixture, factory and helper directories. Duplicated setup is
   a finding only when a reusable unit exists. Infer from where tests import their helpers.
 
@@ -50,59 +52,37 @@ List every fact in one short block, each with the source that settled it.
 ## Step 1 — Settle the scope, then print the review set
 
 The set has two halves — the tests, and the code they are meant to cover; weak-test findings come
-from the first, missing-test findings from the second. Turn the scope into both, explicitly,
-*before* reading any of it:
+from the first, missing-test findings from the second. Turn the scope into both, as **The review
+set** above says:
 
 - **A test path or tier** ("tests/api", "the unit tests") — glob it; the covered code is what
   those tests import.
 - **A code path or subsystem** ("src/payments", "the auth flow") — glob or grep it, then find its
   tests by the `tests` patterns anywhere in the tree, co-located ones included, matching on the
   symbols they import. List what you landed on, and say the attribution is your guess, not mine.
-- **A range** ("since main", "this branch") — resolve the base against the repo's actual default
-  branch, then `git diff --stat <base>...HEAD`, split into changed tests and changed code. Changed code
-  whose tests didn't move is the point of looking.
+- **A range** ("since main", "this branch") — `git diff --stat <base>...HEAD`, split into changed
+  tests and changed code. Changed code whose tests didn't move is the point of looking.
 - **The whole suite** — every file matching the `tests` patterns, wherever it sits; the covered
   half is what those tests import. That bounds the missing-test lenses to code some test already
   reaches — say so, because a unit no test imports at all is exactly what they would otherwise
   be looking for.
-- **Empty** — AskUserQuestion, offering the options above this repo actually has, each with its
-  file count so the choice is grounded.
 
 Also in scope unless I say otherwise: runner and coverage config, the CI workflows that run tests,
 shared fixtures and factories, and the summary or totals of any coverage report already in the
-tree — never a full `lcov`, JSON or HTML report. Out: generated, vendored
-and lockfile paths, everything under the backlog folder step 0 found, and anything not readable as
-text. Print all of it before reading it — both halves, config, total lines, exclusions and why, and
-the commit or working-tree state under review.
+tree — never a full `lcov`, JSON or HTML report. Print all of it — both halves, config, total
+lines, exclusions and why, and the commit or working-tree state under review. Then size it, as
+above, both halves.
 
-**Size the set before reading it — a file count doesn't bound it.** Count the lines the pass will
-read, both halves, with Grep in count mode on `^`: it gives current line counts for tracked and
-untracked files alike. In a range scope, a changed code file over about 400 lines counts only for
-its changed lines and their context. Print the total with a token estimate, at about 12
-tokens a line.
-
-**The budget protects my money, not the context window.** Everything read is paid for again on
-every later turn, so cost grows faster than the set does. Above about 8,000 lines, stop and ask me:
-narrow the scope, split it into several runs, or go ahead in full knowing the estimate. Never
-quietly skim instead — a suite you skimmed produces confident-sounding noise.
-
-**For a range scope the unit of review is the change, not the file.** Report only on tests the
-change added or modified, and on tests missing for the code it changed; a weakness already there in
-a test the change didn't touch is not a finding. A changed test file is read whole — whether a test
-is sound depends on setup elsewhere in its file — with `git diff -U0` on it, same base as the scope,
-to mark what changed. A changed code file up to about 400 lines is read the same way; a larger one
-is read as `git diff -W`, the change with its enclosing functions, plus a ranged read where a hunk
-needs more. A new file is read whole. Existing tests of the changed code that the change didn't
+**In a range scope**, report only on tests the change added or modified, and on tests missing for
+the code it changed; a weakness already there in a test the change didn't touch is not a finding.
+A changed test file is read whole whatever its size, and counts in full — whether a test is sound
+depends on setup elsewhere in its file. Existing tests of the changed code that the change didn't
 touch are found by grep and read only as far as it takes to tell what they already cover.
 
 ## Step 2 — One pass, all lenses
 
-Ground yourself first: read the runner config and the CI workflow that runs tests.
-
-Walk the set once, applying every lens per file rather than re-scanning per lens. Never re-read a
-whole file: capture the line numbers and snippets you need at read time. A grep, or a ranged read of
-a few dozen lines, to confirm or refute one specific finding is fine — it costs less than leaving
-the finding at low confidence for `/craftstep:fix` to settle.
+Ground yourself first: read the runner config and the CI workflow that runs tests. Then walk the
+set once, as **One pass, all lenses** above says.
 
 **Is what's there sound** — `approach`, `weak test`, `remove/replace`:
 
@@ -135,26 +115,18 @@ the finding at low confidence for `/craftstep:fix` to settle.
 9. **Seams** — API and DB schemas, message formats, external clients: a contract untested, or
     asserted only against a stub this repo also wrote.
 
-**Read several files per turn.** Parallel reads in one turn cost less than a turn per file.
-
-Evidence: every finding cites `path:line` you actually read, snippet captured at read time — for a
-missing test, the code that lacks one. Never report on a file you didn't open, and never invent a
-test name, framework version or coverage number; what you can't confirm is written at low
-confidence with the one thing that would settle it. A clean scope produces an empty checklist, and
-saying so is correct — never pad it. A bug turned up in the code under test belongs to
+For a missing test, the `path:line` a finding cites is the code that lacks one. Never invent a test
+name, framework version or coverage number. A bug turned up in the code under test belongs to
 `/craftstep:review-code`.
 
 ## Step 3 — Ask only what the repo can't answer
 
-Test intent often isn't in the tests. Ask me in one round — either/ors in one AskUserQuestion call,
-open questions as plain text alongside — only where the answer changes a finding. Don't ask what
-the repo answers. If nothing is worth asking, skip this step.
+Test intent often isn't in the tests. Ask me in one round, only where the answer changes a
+finding. If nothing is worth asking, skip this step.
 
 ## Step 4 — Write the findings document
 
-Write a new document into the backlog's `docs/findings/`, titled `Test review — <scope>`, in the
-format above; an earlier review stays as it is. A long document goes in parts: Write the front matter,
-header and checklist first, then append the findings in order with Edit.
+Write the document, as **The document** above says, titled `Test review — <scope>`.
 
 What is this review's own:
 

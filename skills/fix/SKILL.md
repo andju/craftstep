@@ -50,13 +50,12 @@ writes the brief, resolve each fact independently; the first source that settles
    normal.
 3. **The repo itself** — manifest scripts, CI, existing test layout.
 
-What each fact feeds, and how to infer it from the repo:
+What each fact feeds:
 
-- **commands** — lint, types, build, each test tier: the brief's `VERIFY`. Infer from manifest
-  scripts and CI.
+- **commands** — lint, types, build, each test tier: the brief's `VERIFY`.
 - **tests** — where a file of each tier goes and what shape it takes: the brief's `TEST FIRST`.
-  Infer by globbing test locations and reading one existing test of the tier being written into —
-  and only when this fix may need a test: that test is also what shows whether one fits.
+  Resolve it only when this fix may need a test; one existing test of the tier is also what shows
+  whether one fits.
 
 ## Step 1 — Pick the finding
 

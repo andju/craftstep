@@ -45,8 +45,7 @@ I meant.
 **Interview, briefly.** Just enough that the entry stands alone for `/craftstep:spec`, which will
 start from it with nothing else: what it covers, the requirements I have already settled, why it's
 wanted, what it depends on — an existing entry, or something in the code — and a decision record,
-if one exists. One round, two at most; ask open questions as plain text and genuine either/ors
-with AskUserQuestion.
+if one exists. One round, two at most.
 
 **Which column:** `To Do`, unless I decide the approach still has to be chosen between genuinely
 different options — then `Needs design`. Put that either/or to me in the interview round, with

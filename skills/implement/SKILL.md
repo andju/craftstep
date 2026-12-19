@@ -87,19 +87,17 @@ Then resolve each fact independently, taking the first source that settles it:
    file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
 
-What each fact does here, who uses it, and how to infer it from the repo:
+What each fact does here, and who uses it:
 
 - **commands** — each test tier plus the project's own gate: lint, types, build. **The gate
   is yours, at Step 2.** The spec names an exact command per work item and per test, so the
-  tier commands go down only as a fallback for where it failed to. Infer from the package
-  manifest's scripts and the CI config.
+  tier commands go down only as a fallback for where it failed to.
 - **tests** — where a file for a given tier goes and what shape it takes. The spec names the
   tier but not the directory or the conventions, so **this is the one fact the subagent
-  cannot read out of the spec.** Infer by globbing test locations and reading one or two
-  existing tests from the tier being written into.
+  cannot read out of the spec.**
 - **docs** — which docs are user-facing. **Yours**, for acceptance criteria that turn on
   documentation; the spec names the files the subagent touches, so this isn't dispatched.
-  Infer from the docs directory; if none are, treat this as a project with no user docs.
+  If none are, treat this as a project with no user docs.
 
 List every fact in one short block, each with the source that settled it.
 

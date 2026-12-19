@@ -30,7 +30,7 @@ This skill needs two facts; for each, the first source that settles it wins:
 
 - **backlog** — where the report goes, as **Where it is** above says.
 - **commands** — how to install, build and run this project, for getting the worktree to a state
-  where the spike can run. Infer from manifest scripts and CI.
+  where the spike can run.
 
 State both in one short block, each with the source that settled it.
 

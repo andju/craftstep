@@ -90,6 +90,9 @@ Edit the shared file, never a copy; a skill adds only what is its own policy.
   `spec`, `implement` and `wrap-up`.
 - `shared/findings-format.md` — the findings documents' format; written by
   `diagnose`, `review-code` and `review-tests`, read by `fix`.
+- `shared/review-pass.md` — how a review settles, sizes and reads its set and
+  writes its document; used by `review-code` and `review-tests`, after
+  `findings-format.md`.
 
 The `spec-implementer` agent can't pull shared files in: what it needs of
 `spec-format.md` is restated in `agents/spec-implementer.md` — keep the two in

@@ -34,7 +34,7 @@ settles it:
    a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing docs and test layout.
 
-What each fact does here, and how to infer it from the repo:
+What each fact does here:
 
 - **decisions** — where records are read from and the new one is written. Infer from an existing
   record convention wherever it sits, a folder of records outside the backlog included; with none,
@@ -42,11 +42,9 @@ What each fact does here, and how to infer it from the repo:
 - **backlog** — the folder, as **Where it is** above says: a backlog entry I name is read from it
   and the record's path written back to it.
 - **docs** — which docs are user-facing: what the system promises its users constrains every
-  option. Infer from the docs directory; if none is, treat this as a project with no user docs.
-- **tests** — the tiers that exist and what they cover. Infer by globbing test locations and
-  checking CI.
-- **reuse** — directories holding shared units an option could build on. Infer from where shared
-  code lives.
+  option. If none are, treat this as a project with no user docs.
+- **tests** — the tiers that exist and what they cover.
+- **reuse** — directories holding shared units an option could build on.
 
 List every fact in one short block, each with the source that settled it.
 
@@ -107,11 +105,8 @@ applies:
 - `git log --oneline -n 30 -- <paths>` over the affected paths: prior attempts at this problem,
   and how much the area churns. Open a commit only when its subject says it bears on the problem.
 
-**Locate before you read.** Grep and Glob first; read what they land on, by ranged read where a
-file is long. Where finding the area would take a sweep across many files or directories, hand
-the search to one `Explore` subagent: give it the question and ask for paths, symbols and line
-ranges back, not file contents. Then read what it located yourself — a subagent's summary is a
-pointer, not something to report as observed.
+If you hand a search to an `Explore` subagent, read what it located yourself — a subagent's
+summary is a pointer, not something to report as observed.
 
 **Checkpoint 1.** Report what you learned in one short block, splitting **observed** from
 **inferred**, and name in one line the decision this run settles and what it leaves to another run.
@@ -123,9 +118,7 @@ question you ask next.
 Fill only the gaps research couldn't. Where step 1 already answers something, confirm the
 inference in a single line and move on.
 
-Ask in rounds, not one question at a time. A round is one turn: genuine either/ors go in a single
-AskUserQuestion call, with open questions as plain text alongside. Batch
-what stands alone; hold back a question whose right form depends on an answer you don't have yet.
+Ask in rounds: a round is one turn, its either/ors in a single AskUserQuestion call.
 
 Cover, as needed:
 

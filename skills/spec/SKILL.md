@@ -37,19 +37,14 @@ settles it:
    A missing file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
 
-What each fact is, and how to infer it from the repo:
+The facts:
 
 - **backlog** — the folder, as **Where it is** above says. Read to match my request against its
   entries and to read the one I ask for; written only at step 4.
-- **tests** — the tiers that exist here and what belongs in each. Infer by globbing for
-  test locations and per-language test file patterns, reading one or two existing tests
-  from each tier, and checking the CI config for how they're run.
-- **docs** — which docs are user-facing. Infer by finding the docs directory and working
-  out which part is user-facing. If nothing is, treat this as a project with no user docs.
-- **reuse** — directories holding shared units to check before writing new code. Infer
-  from where shared code lives in this stack.
-- **commands** — how to run each test tier and how to verify a work item. Infer from the
-  package manifest's scripts and the CI config.
+- **tests** — the tiers that exist here and what belongs in each.
+- **docs** — which docs are user-facing. If none are, treat this as a project with no user docs.
+- **reuse** — directories holding shared units to check before writing new code.
+- **commands** — how to run each test tier and how to verify a work item.
 
 List every fact in one short block, each with the source that settled it.
 
@@ -64,7 +59,6 @@ A record I did point you at has already settled things this skill would otherwis
   and stop.
 - Its discarded options are **Rejected alternatives**. Carry each across with the reason it
   was recorded under; add to that list rather than re-arguing it.
-- Interview strictly below its altitude: Anything the record settles is not a question.
 - Its risks describe operating the decision, not places the codebase might contradict this
   spec. They don't belong in **When this spec is wrong**.
 
@@ -93,12 +87,10 @@ by `created_date` — whose dependencies are met, as **`dependencies`** in the e
 Name each `To Do` entry you skip for a dependency that never will be met, with its ID, and say that
 removing the ID from its `dependencies` unblocks it. Nothing qualifies — say so and stop.
 
-- The entry is the request. What it records as settled is not a question.
+- The entry is the request.
 - Acceptance criteria it has from before it got its spec are requirements I set: the spec's
   criteria must cover each one. One that conflicts with the code, the record or my request is
   settled in the interview, never dropped or merged silently at step 4.
-- It was written against the code as it was then: check what it assumes against the code as it is
-  now before relying on it.
 - Read the decision record its `documentation` names, and treat it as above.
 - **`status: Needs design`** — the approach is still to be designed, and that comes first. Say so
   before anything else, then ask me with AskUserQuestion, the entry's ID and title in the question
@@ -123,7 +115,7 @@ that slice only.
 **A revision pass.** An entry with an implementation plan holds an earlier pass at this feature.
 Read its spec in full first — description, acceptance criteria and implementation plan — including
 any annotations or edits I made directly in the file. You'll rewrite it incorporating them, so ask only
-about what those changes left ambiguous, and don't re-interview on settled points. Carry its
+about what those changes left ambiguous. Carry its
 **Rejected alternatives** forward into the rewrite — drop an entry only if the revision explicitly
 revives that option, and then say so under **Approach**. Read its implementation notes too, if
 `/craftstep:implement` left any: their decisions are answers I already gave and their findings are
@@ -135,21 +127,13 @@ leaves out.
 
 ## Step 2 — Interview me
 
-Cover requirements, edge cases, and tradeoffs. Ask open questions as plain text; use
-AskUserQuestion for genuine either/ors. Don't ask me to confirm what I've already told
-you — dig into the hard parts I might not have considered. Read enough of the codebase
-first that your questions are grounded in how this project actually works.
+Don't ask me to confirm what I've already told you, or what the entry or decision record
+settles — dig into the hard parts I might not have considered.
 
-**Locate before you read.** Grep and Glob first; read what they land on, by ranged read where a
-file is long. Where finding the area would take a sweep across many files or directories, hand
-the search to one `Explore` subagent: give it the question and ask for paths, symbols and line
-ranges back, not file contents. Then read what it located yourself — the spec has to be right
-about the code, and a subagent's summary is a pointer, not evidence.
+If you hand a search to an `Explore` subagent, read what it located yourself — the spec has to
+be right about the code, and a subagent's summary is a pointer, not evidence.
 
-Ask in rounds, not one question at a time. A round is one turn: the either/ors go in a
-single AskUserQuestion call — it takes up to four — with any open questions as plain text
-alongside them. Batch what stands alone; hold back a question whose right form depends on
-an answer you don't have yet.
+Ask in rounds: a round is one turn, its either/ors in a single AskUserQuestion call.
 
 Stop when you could write the step 4 work items — each one's files, finish condition, and
 verify command — without guessing. Track the options you raise and I reject, and why.
@@ -158,11 +142,10 @@ Two or three rounds settle a normal feature. That count is a diagnostic, not a b
 never stop asking because you've hit it, and never guess to stay under it. If a fourth
 round is starting, something structural is off. Name which before you continue:
 
-- This is several features. Propose the split; spec one slice now and put the rest under
-  **Deferred**.
+- This is several features. Split it, as **Settle the size** says.
 - You're asking around an unsettled decision upstream of the questions. Name it and settle
   only that.
-- You're asking things the repo answers. Go read it instead — see the grounding rule above.
+- You're asking things the repo answers. Read it instead.
 - The answers stopped changing any work item. Stop and go to step 3.
 
 Two things always send you back for another round, and neither becomes a caveat in the spec:
@@ -193,8 +176,7 @@ Use these headings, each a `### ` heading in the implementation plan, in this or
 fill the entry's acceptance criteria section, as the format above says:
 
 - **Feature** — what we're building and the requirements, in enough detail that someone
-  who wasn't in the interview can tell whether the result is right. It is written as the
-  entry's description, without a heading of its own.
+  who wasn't in the interview can tell whether the result is right.
 - **Approach** — the chosen implementation route. Where a decision record settled it, cite
   the record and cover only what the record left to this level.
 - **Rejected alternatives** — each option raised and dropped, with the reason, including
@@ -202,9 +184,8 @@ fill the entry's acceptance criteria section, as the format above says:
   produced no real alternatives, write that instead of inventing some.
 - **Work items** — numbered and ordered. Each one small enough to finish and verify
   alone, and self-contained: the files it touches, what it must not touch, its finish
-  condition, and the exact command that proves it. Only write something new when
-  nothing existing fits; Where an item builds on an existing unit from the
-  `reuse` directories, it names that unit and the extension it needs — a prop,
+  condition, and the exact command that proves it. Where an item builds on an existing unit
+  from the `reuse` directories, it names that unit and the extension it needs — a prop,
   a variant, a parameter, an interface change. Work item titles are written as an
   unchecked checkbox: `1. [ ] <what the item does>`
 - **Acceptance criteria** — checkable statements of done, in terms of behaviour rather

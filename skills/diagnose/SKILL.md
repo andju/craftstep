@@ -35,13 +35,12 @@ Resolve each fact independently; the first source that settles it wins:
    are all normal.
 3. **The repo itself** — manifest scripts, CI, existing test layout.
 
-What each fact is, and how to infer it from the repo:
+What each fact is:
 
 - **backlog** — the folder the finding is written to, as **Where it is** above says.
-- **commands** — how to run the thing that fails: a test tier, the build, the app. Infer from
-  manifest scripts and CI.
+- **commands** — how to run the thing that fails: a test tier, the build, the app.
 - **tests** — how test files are named, to find the tests around the failing code and to say which
-  tier a regression test belongs in. Infer from the runner's config and the language's convention.
+  tier a regression test belongs in.
 
 List the facts in one short block, each with the source that settled it.
 
@@ -68,8 +67,6 @@ finding is written at low confidence.
 Work back from where the failure surfaces to where it starts. The line that throws is rarely the
 defect; the defect is where the wrong value, state or assumption was introduced.
 
-- **Read narrowly.** Start from the stack trace or the failing assertion. Grep first, then ranged
-  reads around what the grep lands on; a whole file only when it is short.
 - **One hypothesis at a time, cheapest check first.** State it, state what you would see if it were
   true, run the check, and say whether it held.
 - **A cause is confirmed when it explains the symptom and a check bears it out** — you can say why
