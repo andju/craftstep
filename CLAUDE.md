@@ -36,7 +36,7 @@ Rules that apply to every skill:
 Every file a skill hands to a later run lives in the consuming repo's backlog
 folder, in [Backlog.md](https://github.com/MrLesk/Backlog.md)'s file format, so
 a board can show it. The skills read and write those files directly and must
-work without Backlog.md installed — never through its CLI or MCP server.
+work without Backlog.md installed — never through its CLI.
 
 ## What code may cite
 

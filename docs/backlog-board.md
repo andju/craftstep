@@ -46,17 +46,30 @@ A backlog folder anywhere but `backlog/` or `.backlog/` — one you set in
 the repo root, naming it as `backlog_directory`, with a `project_name`:
 Backlog.md ignores that file without one.
 
-The first time the board starts, Backlog.md writes its remaining defaults into
-the config — `task_prefix: "task"`, the port, and so on. Keep them, keep
-`task_prefix` at `task`, and commit the file.
+The skills number entries `TASK-<n>`, Backlog.md's default. If your config
+sets a `task_prefix`, keep it at `task`. Commit the file.
 
 ### 3. Don't run `backlog init`
 
-The board doesn't need it. `backlog init` sets up a new project and offers to
-write Backlog.md's own agent workflow into `AGENTS.md` or `CLAUDE.md`. That
-workflow tells Claude to manage tasks through the CLI, which competes with the
-craftstep skills. For the same reason, don't add Backlog.md's MCP server to
-Claude Code. If you already ran `init`, remove the instructions it added.
+The board doesn't need it. `backlog init` offers to write Backlog.md's agent
+instructions into `CLAUDE.md`, which tells Claude to change records through
+the CLI, competing with the craftstep skills. If you already ran it, remove
+the Backlog block from `CLAUDE.md`.
+
+The first `backlog` command you run also adds a short Backlog block to
+`AGENTS.md`, creating the file if needed. Keep it: Backlog.md uses it to
+know the project is upgraded and adds it back if it's missing. Claude Code
+doesn't read `AGENTS.md` unless your `CLAUDE.md` imports it; if yours does,
+keep the block's three comment lines and replace the text between them.
+
+While Claude can still see either block, every craftstep skill stops before
+writing anything and asks whether to go on.
+
+**Coming from Backlog.md 1.x?** Commit the backlog folder first. The first
+`backlog` command upgrades it in place: among other things, it moves entries
+you archived in `Done` from `archive/tasks/` to `completed/`, and it replaces
+any Backlog block from 1.x in `CLAUDE.md` with the 2.0 one, which you then
+remove as above.
 
 ### 4. Open the board
 
@@ -111,10 +124,10 @@ Some things to know:
   criterion on one line; comments such as `<!-- Is this correct? -->` survive
   the board. Feel free to populate the fields the skills don't use — like
   milestone, priority, labels other than `slice`, or assignees.
-- **Retitling renames the file.** The skills find entries, documents and
-  decision records by their front matter, so nothing they do breaks — but an
-  entry's `documentation` holds a decision record's path: update it after you
-  retitle the record.
+- **Retitling an entry renames its file**; retitling a document or decision
+  record keeps the file's name, and one created on the board is named after
+  its title alone. The skills find all of them by their front matter, so
+  nothing they do breaks.
 - **A task created on the board** lacks the line about where it came from that
   the skills write. That's fine; nothing depends on it.
 
@@ -126,5 +139,5 @@ Some things to know:
   `backlog doctor` shows such pairs, and `backlog doctor --fix` gives a
   duplicate task a new ID. Check what depends on it afterwards.
 
-Tested with Backlog.md 1.57.4. The VS Code extension wasn't tested with
+Written for Backlog.md 2.0. The VS Code extension wasn't tested with
 craftstep.

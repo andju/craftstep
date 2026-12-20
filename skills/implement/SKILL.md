@@ -132,6 +132,8 @@ itself, so the prompt carries only what neither of those holds:
   or inferred.
 - **The tier commands from `commands`, named as a fallback only** — for a work item or a test
   the spec failed to give an exact command for. Say that is all they are.
+- **That I agreed to direct edits for this run** — only where you stopped because the project's
+  instructions say to change records through the `backlog` CLI, and I told you to go on.
 
 Pass nothing else.
 

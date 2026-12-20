@@ -113,14 +113,15 @@ Moving a `slice` entry below an `added directly` one is my call; don't warn abou
 
 ### archive <entry>
 
-What the board's Archive does: the file moves, unchanged, to the archive — a task from `tasks/` to
-`archive/tasks/`, a draft from `drafts/` to `archive/drafts/`. Its ID stays taken, and
-`/craftstep:spec` still finds it there when it checks a dependency.
+What the board's Archive does: the file moves, unchanged, off the board — a task in `Done` from
+`tasks/` to `completed/`, any other task from `tasks/` to `archive/tasks/`, a draft from `drafts/`
+to `archive/drafts/`. Its ID stays taken, and `/craftstep:spec` still finds it there when it checks
+a dependency.
 
 Show the entry, and name any other entry whose `dependencies` lists it. If the entry isn't in `Done`,
 warn that those entries can never get a spec, since archiving leaves its status as it is. Then ask me
 with AskUserQuestion to **archive** or **keep** it, naming the entry in the question itself. On
-*archive*: if a file of the same name is already in the archive folder, say so and stop; otherwise
+*archive*: if a file of the same name is already in the folder it moves to, say so and stop; otherwise
 create the folder with `mkdir -p` if it's missing and `mv` the file there. Change nothing in it, and
 leave the dependent entries as they are; they're mine to change.
 

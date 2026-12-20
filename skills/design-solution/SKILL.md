@@ -213,9 +213,10 @@ reasoning; yours stays in as the alternative it beat.
 
 **In the backlog's `decisions/`** — the default — the record is a Backlog.md decision, so the board
 shows it: `decision-<n> - <title>.md`, the title turned into a file name as for documents above,
-and `<n>` the highest `decision-<n>` among the file names in `decisions/` and
-`archive/decisions/`, plus one. It opens with this front matter, `title` single-quoted, a `'`
-inside doubled:
+and `<n>` the highest `decision-<n>` among the `id:` lines of the files in `decisions/` and
+`archive/decisions/`, plus one, ignoring leading zeros and letter case — never from file names,
+since the board names a new record after its title alone. It opens with this front matter,
+`title` single-quoted, a `'` inside doubled:
 
 ```markdown
 ---

@@ -20,11 +20,13 @@ folder.
 | `docs/findings/` | findings documents: code reviews, test reviews, bug findings |
 | `docs/spikes/` | spike reports |
 | `decisions/` | decision records, unless your repo keeps them elsewhere — see [`decisions`](configuration.md#projectmd) |
-| `archive/`, `completed/` | what you archived |
+| `archive/`, `completed/` | what you archived; `completed/` holds entries archived in `Done` |
 
 Documents are Backlog.md documents, `doc-7 - Code-review-src-api.md`; decision
-records are Backlog.md decisions, `decision-3 - Pdf-rendering.md`. Nothing
-leaves the folder until you archive or delete it. A spike report has served its
+records are Backlog.md decisions, `decision-3 - Pdf-rendering.md`. The skills
+put the ID in the names of the files they write; the board names a new file
+after its title alone. Either way, the ID that counts is the `id` in the
+front matter. Nothing leaves the folder until you archive or delete it. A spike report has served its
 purpose once the design or spec it fed is written.
 
 ### Archived content

@@ -60,9 +60,9 @@ What each fact feeds, and how to infer it from the repo:
 
 ## Step 1 — Pick the finding
 
-**Find the documents** with one grep of the backlog's `docs/findings/` for `^title:`, with file
-names. For each kind the format above names, the newest document — the highest `doc-<n>` — is
-the one this run works; an older one only when I name it.
+**Find the documents** with one grep of the backlog's `docs/findings/` for `^(id|title):`, with
+file names. For each kind the format above names, the newest document — the highest `doc-<n>` in
+its `id:` line — is the one this run works; an older one only when I name it.
 
 **Never read a findings document whole.** Work it with greps and ranged reads:
 

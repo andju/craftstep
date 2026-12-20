@@ -65,6 +65,11 @@ not the acceptance criteria or their boxes, not the front matter! A spec you dis
 is a BLOCKED report. Say what the code showed, quote the spec's own wording beside it, and
 stop. The log is your caller's to write, never yours.
 
+Mark items by editing the entry's file directly; never run the `backlog` CLI. If a CLAUDE.md or
+`AGENTS.md` in your context says to change records through the CLI, and your dispatch prompt doesn't
+say the human agreed to direct edits for this run, make no edits and report BLOCKED on your first
+turn, quoting what that file says.
+
 ## The code cites decision records, nothing else
 
 In what you write into the repo — code comments, docstrings, test names and descriptions, docs —

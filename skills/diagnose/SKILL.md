@@ -86,7 +86,8 @@ it was never meant to be: write no finding. Step 5 reports what it is and what w
 ## Step 4 — Write the finding
 
 Into the newest bug findings document in the backlog's `docs/findings/` — grep that folder once
-for `^title:` with file names, and take the highest `doc-<n>` titled `Bug findings`. It collects
+for `^(id|title):` with file names, and take the one titled `Bug findings` with the highest
+`doc-<n>` in its `id:` line. It collects
 bugs across runs until I archive or delete it — **never read it whole**:
 
 - **It exists** — grep `^### ` for the highest number; this finding is the next. Add its checklist
