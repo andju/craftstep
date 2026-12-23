@@ -2,7 +2,7 @@
 name: backlog
 description: Add a feature to the backlog by hand, or move, archive or drop an entry — a short interview for add, never a spec. Writes only backlog entries; never writes specs or touches code.
 argument-hint: "add <feature> | move <entry> [to <column or position>] | archive <entry> | drop <entry>"
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(rm:*), Bash(mkdir:*), Bash(mv:*), Bash(cat:*), AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(rm:*), Bash(mkdir:*), Bash(mv:*), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' *), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' *), Bash(backlog:*), AskUserQuestion
 disable-model-invocation: true
 ---
 
@@ -16,17 +16,18 @@ it.
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' entries`
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' backlog-format`
 
 **Entries this skill writes** start their description with the origin line
 `Added directly on <YYYY-MM-DD>.`, and never get the `slice` label.
 
 ## Step 0 — Load this project's conventions
 
-This skill needs one fact: the **backlog**, as **Where it is** above says. A TODO or roadmap file
-isn't a backlog. State the path and the source that settled it.
+This skill needs two facts: the **backlog**, already settled under **Where it is** above — a TODO or roadmap file
+isn't a backlog — and **cli**, already settled under **How records are written**. State both, with
+the source that settled each.
 
 ## Step 1 — Read the backlog's shape
 
@@ -68,8 +69,8 @@ with a Grep or Glob, nothing more, and say if it doesn't. A dependency on an ent
 task — on a draft, say why it can't be one and record it in the description instead. A decision
 record: check the path exists; if I named it by title, ask me for the path. If I say an existing
 task waits on the new entry, that is that task's dependency, not something for the new entry's
-description: append the new ID to its `dependencies`, change nothing else in its file, and name
-it in the report.
+description: once the entry exists, add its ID to that task's `dependencies` (**Add to an entry's
+lists**), change nothing else in its file, and name it in the report.
 
 **Placement** — drafts have none. In the column the entry goes to: if it is empty, put the entry
 there without asking. If it holds only `slice` entries, put the new one at the end
@@ -80,18 +81,19 @@ added, the ones with the highest task IDs, by title; I can type any other positi
 a `slice` entry only if I ask for that. Where the spot I chose is above an entry it depends on,
 warn me once, but place it where I said. The ordinal for that spot follows **Ordinals** above.
 
+**Then write it**, as **Create an entry** says.
+
 ### move <entry> [to <column or position>]
 
 Move the entry to the column or position I name — to another column, before or after another entry,
 to the top, or to the end. No target given: list the columns with their numbered titles and ask.
 
-- **Within a column, or into another one** — set `status` and `ordinal` as for **add**, and nothing
-  else in the file.
-- **Out of the drafts** — write the entry as a new task in `tasks/` with the next free task ID, the
-  column I named, and an ordinal; carry the rest of the file across unchanged, then delete the
-  draft with `rm`. Tell me its new ID.
-- **Into the drafts** — the reverse: next free draft ID, `status: Draft`, no ordinal. Entries that
-  depend on it would point at an ID that no longer exists, so name them and ask me first.
+- **Within a column, or into another one** — **Move an entry**, its ordinal found as for **add**;
+  nothing else in the file changes.
+- **Out of the drafts** — **Promote a draft**, into the column I named, at an ordinal found as for
+  **add**. Tell me its new ID.
+- **Into the drafts** — **Demote an entry**. Entries that depend on it would point at an ID that
+  no longer exists, so name them and ask me first.
 - **Into `In Progress`** — that column holds entries `/craftstep:spec` wrote a spec into. One
   without an implementation plan gives `/craftstep:implement` nothing to work from: say so, point
   me at `/craftstep:spec <ID>`, and move it only if I confirm.
@@ -113,23 +115,20 @@ Moving a `slice` entry below an `added directly` one is my call; don't warn abou
 
 ### archive <entry>
 
-What the board's Archive does: the file moves, unchanged, off the board — a task in `Done` from
-`tasks/` to `completed/`, any other task from `tasks/` to `archive/tasks/`, a draft from `drafts/`
-to `archive/drafts/`. Its ID stays taken, and `/craftstep:spec` still finds it there when it checks
-a dependency.
+What the board's Archive does: the file moves, unchanged, off the board — a task in `Done` to
+`completed/`, any other task to `archive/tasks/`, a draft to `archive/drafts/`. Its ID stays
+taken, and `/craftstep:spec` still finds it there when it checks a dependency.
 
 Show the entry, and name any other entry whose `dependencies` lists it. If the entry isn't in `Done`,
 warn that those entries can never get a spec, since archiving leaves its status as it is. Then ask me
 with AskUserQuestion to **archive** or **keep** it, naming the entry in the question itself. On
-*archive*: if a file of the same name is already in the folder it moves to, say so and stop; otherwise
-create the folder with `mkdir -p` if it's missing and `mv` the file there. Change nothing in it, and
-leave the dependent entries as they are; they're mine to change.
+*archive*: **Archive an entry**. Leave the dependent entries as they are; they're mine to change.
 
 ### drop <entry>
 
-Show the entry, and name any other entry whose `dependencies` lists it. Then ask me with
-AskUserQuestion to **drop** or **keep** it, naming the entry in the question itself. Delete its file
-with `rm` only on *drop*. Leave the dependent entries as they are; they're mine to change.
+Show the entry, and name any other entry whose `dependencies` lists it, with what
+**Delete an entry** says becomes of the ID there. Then ask me with AskUserQuestion to **drop** or
+**keep** it, naming the entry in the question itself. On *drop*: **Delete an entry**.
 
 ## Step 3 — Report
 

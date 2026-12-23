@@ -2,7 +2,7 @@
 name: setup
 description: Set up `.claude/project.md` for this repo — work out each section from the repo, show the evidence, and write only the sections I accept. Never edits CLAUDE.md and never writes code.
 argument-hint: "optional — which sections to (re)do, e.g. commands tests; blank does all six"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(mkdir:*), Bash(cat:*), Write, Edit, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' *), Bash(mkdir:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 ---
 
@@ -21,7 +21,7 @@ doesn't say.
 
 ## The backlog folder, as the skills find it
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh'`
 
 ## Step 0 — Where the file goes, and what already settles things
 
@@ -49,13 +49,16 @@ find no evidence, the proposal is the documented default (`backlog`, `decisions`
 "leave unset" (`commands`, `tests`, `docs`, `reuse`) — never a plausible-looking guess.
 **Don't run any command you find**, and don't create anything to make a path exist.
 
-- **backlog** — the folder every skill hands over through, in Backlog.md's file format. The skills
-  find it as **Where it is** above says, so propose a value only where that order lands on the
+- **backlog** — the folder every skill hands over through, in Backlog.md's file format. **Where it
+  is** above shows the folder the skills settle on now, so propose a value only where that is the
   wrong folder — a second Backlog.md project, a `backlog/` that is someone else's. Default
-  `backlog/`. Never propose a file in another format. Where the folder holds a `config.yml` whose
-  `statuses` lack any of `Needs design`, `Later`, `To Do`, `In Progress` and `Done`, or don't end
-  with `Done`, name what to change in the report for me to apply there — the board shows no column
-  for a status it doesn't list, and treats the last one as done; this skill never edits that file.
+  `backlog/`. Never propose a file in another format. Where Backlog.md is set up, a folder only
+  this file names is one its board doesn't show: say so, and suggest setting the folder in
+  Backlog.md's config instead. Where its config — the one **Where it is** names as the source —
+  has `statuses` that lack any of `Needs design`, `Later`, `To Do`, `In Progress` and `Done`, or
+  don't end with `Done`, name what to change in the report for me to apply there — the board shows
+  no column for a status it doesn't list, and treats the last one as done; this skill never edits
+  that file.
 - **decisions** — where design and decision records live. Glob for `adr`, `decisions`,
   `rfc`, `docs/architecture` outside the backlog folder: a convention found there is kept.
   Default: the backlog's `decisions/`.

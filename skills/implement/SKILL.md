@@ -22,9 +22,9 @@ around it.
 
 ## The entry and its spec
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' entries`
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' spec-format`
 
 ## The implementation log
 
@@ -67,8 +67,9 @@ Write it at three moments, adding the section at the first:
 
 ## Step 0 — Load this project's conventions, then check the spec is dispatchable
 
-**Find the entry first, and check it holds a spec.** Settle `backlog` as **Where it is** above
-says and state it with its source, then grep `tasks/` once for `^(id|title|status):` with file
+**Find the entry first, and check it holds a spec.** Take `backlog` from **Where it is** above
+— `cli`, which decides how you tick the criteria, is already settled under **How records are
+written** — and state both with their sources, then grep `tasks/` once for `^(id|title|status):` with file
 names. The entry is the one the scope names by ID or title, else the one in `In Progress`:
 
 - **None in `In Progress`, and none named** — no entry has a spec: say so and stop, pointing me at
@@ -132,12 +133,10 @@ itself, so the prompt carries only what neither of those holds:
   or inferred.
 - **The tier commands from `commands`, named as a fallback only** — for a work item or a test
   the spec failed to give an exact command for. Say that is all they are.
-- **That I agreed to direct edits for this run** — only where you stopped because the project's
-  instructions say to change records through the `backlog` CLI, and I told you to go on.
 
 Pass nothing else.
 
-**A BLOCKED report comes back to you, not to me.** Read it, decide which of two things it is,
+**A BLOCKED report comes back to you, not to me.** Read it, decide which of three things it is,
 and say which:
 
 - **The spec or a logged decision already settles it.** Quote its own wording back and resume
@@ -146,6 +145,10 @@ and say which:
 - **It's a decision only I can take.** Stop and ask, carrying the subagent's question as it
   was written, plus what it had already finished. Once I answer, log the decision, then resume
   the same subagent with it, quoted, under its number in the log.
+- **The project's instructions rule out editing the backlog's files directly.** That is a setup
+  for me to fix, not a decision: tell me as **The backlog folder** above says, plus what the
+  subagent had already finished, and end the run. Write nothing more to the backlog, the log
+  included, and don't resume the subagent.
 
 ## Step 2 — Prove it, then report
 
@@ -181,9 +184,9 @@ When the gate or a criterion fails, you may send it back. These hold for every r
 
 Do this once the proof is settled: straight after Step 2 when nothing failed, after the last fix
 round otherwise, and, when the loop runs out, before you stop to ask, so the entry keeps what was
-proven even if I never answer. In the entry, tick `- [x]` each criterion this run proved and untick
-`- [ ]` each one it found failing. Leave every other box as it was: an outstanding criterion keeps
-what an earlier run gave it. Nothing else on its line changes.
+proven even if I never answer. In the entry, tick each criterion this run proved and untick each
+one it found failing, as **Tick or untick a criterion** says. Leave every other box as it was: an
+outstanding criterion keeps what an earlier run gave it. Nothing else on its line changes.
 
 ### The report
 

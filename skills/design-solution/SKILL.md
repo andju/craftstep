@@ -2,7 +2,7 @@
 name: design-solution
 description: Design a solution before anything gets a spec — interview me, weigh genuinely different options against criteria we agree, then recommend one and write the decision record; or revise a proposed record once a spike has tested what it rests on. Started from a backlog entry, links the record into it. Never writes a spec or code.
 argument-hint: "the problem this run settles, a backlog entry's ID or title, or a proposed record to revise; blank asks"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion, Agent(Explore)
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' *), Bash(backlog:*), Write, Edit, AskUserQuestion, Agent(Explore)
 disable-model-invocation: true
 ---
 
@@ -16,13 +16,13 @@ contaminates the criteria that are supposed to judge it.
 I tell you to skip ahead, do — and say in one line what that costs.
 
 **This skill only writes the record under `decisions`** — and, when the run started from a backlog
-entry, that entry's `documentation`, `status` and `ordinal` lines. It never touches other files,
+entry, that entry's `documentation`, `status` and `ordinal`. It never touches other files,
 other backlog entries, `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth
 recording, propose it once you are done and let me apply it.
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' entries decisions`
 
 ## Step 0 — Load this project's conventions
 
@@ -30,7 +30,7 @@ The facts below drive this skill. Resolve each one independently, taking the fir
 settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it isn't.
-2. **`.claude/project.md`**, sections `decisions`, `backlog`, `docs`, `tests`, `reuse`. A missing file,
+2. **`.claude/project.md`**, sections `decisions`, `docs`, `tests`, `reuse`. A missing file,
    a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing docs and test layout.
 
@@ -39,8 +39,9 @@ What each fact does here, and how to infer it from the repo:
 - **decisions** — where records are read from and the new one is written. Infer from an existing
   record convention wherever it sits, a folder of records outside the backlog included; with none,
   default to the backlog's `decisions/`.
-- **backlog** — the folder, as **Where it is** above says: a backlog entry I name is read from it
+- **backlog** — the folder, already settled under **Where it is** above: a backlog entry I name is read from it
   and the record's path written back to it.
+- **cli** — how the record and the entry are written, already settled under **How records are written** above.
 - **docs** — which docs are user-facing: what the system promises its users constrains every
   option. Infer from the docs directory; if none is, treat this as a project with no user docs.
 - **tests** — the tiers that exist and what they cover. Infer by globbing test locations and
@@ -212,23 +213,9 @@ reasoning; yours stays in as the alternative it beat.
 ## Step 6 — Write the record
 
 **In the backlog's `decisions/`** — the default — the record is a Backlog.md decision, so the board
-shows it: `decision-<n> - <title>.md`, the title turned into a file name as for documents above,
-and `<n>` the highest `decision-<n>` among the `id:` lines of the files in `decisions/` and
-`archive/decisions/`, plus one, ignoring leading zeros and letter case — never from file names,
-since the board names a new record after its title alone. It opens with this front matter,
-`title` single-quoted, a `'` inside doubled:
-
-```markdown
----
-id: decision-<n>
-title: '<title>'
-date: '<YYYY-MM-DD>'
-status: <proposed | accepted>
----
-```
-
-and each part below but the first is a `## ` heading with the part's name — `## Context` and
-`## Decision` exactly, which the board's decision page shows as its structure.
+shows it, created as **Create a decision record** above says. Each part below but the first is a
+`## ` heading with the part's name — `## Context` and `## Decision` exactly, which the board's
+decision page shows as its structure.
 
 **Anywhere else**, follow the folder's convention for the file name, numbering and header; with
 none, `NNNN-<short-title>.md`, numbered after the highest existing record.
@@ -264,13 +251,15 @@ decision is taken, and the record says what it rests on.
 **Started from a backlog entry:** once the record is written, find the entry's file again by its ID
 — the file may have changed or been renamed during the run — and change three things, nothing else:
 
-- **`documentation`** — add the record's path, relative to the repo root, as a list item; create
-  the field just above `ordinal:` (or at the end of the front matter) if the entry has none.
+- **`documentation`** — add the record's path, relative to the repo root (**Add to an entry's
+  lists**).
 - **`status`** — from `Needs design` to `To Do`. Any other status stays as it is.
 - **`ordinal`** — when the status changed: grep `tasks/` again for `^(status|ordinal):` with file
   names, and take the highest ordinal among the `To Do` entries plus `1000` (`1000` when none has
   one), so the entry joins the end of the column's ordered entries. `To Do` entries without an
   ordinal still sort after it; leave them. I reorder it on the board if it should come sooner.
+
+The status and ordinal change together, as **Move an entry** says.
 
 The entry gone, or now a draft — say so, and leave the backlog alone. A revision pass keeps the
 path, so there is nothing to write back.

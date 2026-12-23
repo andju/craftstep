@@ -2,7 +2,7 @@
 name: spec
 description: Write the spec for a feature — interview me, push back on what won't work, then write an implementation-ready spec into its backlog entry and move it to In Progress. Writes the spec and stops; never implements.
 argument-hint: "short description of the feature, a backlog entry's ID or title, or next for the first one in To Do"
-allowed-tools: Read, Grep, Glob, AskUserQuestion, Write, Edit, Bash(cat:*), Agent(Explore)
+allowed-tools: Read, Grep, Glob, AskUserQuestion, Write, Edit, Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' *), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' *), Bash(backlog:*), Agent(Explore)
 disable-model-invocation: true
 ---
 
@@ -16,11 +16,11 @@ recording, propose it once you are done and let me apply it.
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' entries`
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' backlog-format`
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' spec-format`
 
 **An entry this skill creates** starts its description with the origin line
 `Created with its spec on <YYYY-MM-DD>.`, followed by the spec's feature, and never gets the `slice`
@@ -33,14 +33,15 @@ settles it:
 
 1. **The project's CLAUDE.md.** Usually already in context; read it from disk if it
    isn't (a non-root package in a monorepo).
-2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `docs`, `reuse`.
+2. **`.claude/project.md`**, sections `commands`, `tests`, `docs`, `reuse`.
    A missing file, a missing section, and a missing key are all normal.
 3. **The repo itself** — package manifest, CI config, existing test and docs layout.
 
 What each fact is, and how to infer it from the repo:
 
-- **backlog** — the folder, as **Where it is** above says. Read to match my request against its
+- **backlog** — the folder, already settled under **Where it is** above. Read to match my request against its
   entries and to read the one I ask for; written only at step 4.
+- **cli** — how step 4 writes the entry, already settled under **How records are written** above.
 - **tests** — the tiers that exist here and what belongs in each. Infer by globbing for
   test locations and per-language test file patterns, reading one or two existing tests
   from each tier, and checking the CI config for how they're run.
@@ -244,15 +245,14 @@ implementation: restate it as behaviour, or make it a work item's finish conditi
   renamed during the run. Replace its description below the origin line with the feature — the spec
   already holds the request it held — keeping any dependency the request recorded, on a
   draft or on code, that still holds. Add the acceptance criteria and the implementation plan after
-  the description, set `status: In Progress`, and give it the ordinal at the end of that column.
-  The spec's criteria replace any the entry had, which they already cover, as step 1 says. On a
-  revision pass, replace all three sections and remove the implementation notes; an entry already
-  in `In Progress` keeps its status and ordinal. Nothing else in the file changes.
-- **A feature from a description** — a new task in `tasks/`, in the format above: titled after the
-  feature, `status: In Progress` with the ordinal at the end of that column, `dependencies` only
-  for entries I named it waiting on, and the record's path in `documentation` when the spec rests
-  on a decision record. Its description is the origin line and the feature; the rest of the spec
-  follows it.
+  the description, then move it to `In Progress`, at the ordinal at the end of that column
+  (**Move an entry**). The spec's criteria replace any the entry had, which they already cover, as
+  step 1 says. On a revision pass, replace all three sections and remove the implementation notes;
+  an entry already in `In Progress` keeps its status and ordinal. Nothing else in the file changes.
+- **A feature from a description** — a new task (**Create an entry**): titled after the feature,
+  in `In Progress` at the ordinal at the end of that column, with dependencies only on entries I
+  named it waiting on, and the record's path in `documentation` when the spec rests on a decision
+  record. Its description is the origin line and the feature; the rest of the spec follows it.
 
 The ordinal at the end of `In Progress` is its highest ordinal plus `1000`, or `1000` when none
 has one. Renumber nothing: this run changes no other entry.

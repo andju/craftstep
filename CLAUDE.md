@@ -2,6 +2,8 @@
 
 `craftstep` is a Claude Code **plugin**. It ships no application code — the
 deliverable is prose: skill instructions that other repos install and invoke.
+The two scripts in `shared/` load that prose into a skill, and settle where
+the backlog folder is.
 
 ## The contract skills must honour
 
@@ -35,8 +37,20 @@ Rules that apply to every skill:
 
 Every file a skill hands to a later run lives in the consuming repo's backlog
 folder, in [Backlog.md](https://github.com/MrLesk/Backlog.md)'s file format, so
-a board can show it. The skills read and write those files directly and must
-work without Backlog.md installed — never through its CLI.
+a board can show it. The skills must work without Backlog.md installed, and
+must keep working when it is installed later. Where its CLI (2.0.2 or later) is
+installed and set up for the folder, creating, moving, archiving and deleting a
+record, its lists and its criteria's boxes, and starting a document go through
+the CLI; otherwise the skills edit the files. Reading, and text between a
+section's markers, are always direct file work.
+
+**Only the way that applies is loaded.** `shared/backlog-folder.sh` decides it
+as a skill loads, and prints the instructions from `shared/cli/` or
+`shared/files/`. The two folders hold the same file names, and in them the same
+operations under the same bold names, which the skills refer to. A new write to
+a record goes through one of those operations: add one to both folders rather
+than spelling a command out in a skill. Skills, and the shared files outside
+the two folders, say only what holds both ways.
 
 ## What code may cite
 
@@ -78,14 +92,36 @@ as nothing when the argument is empty, even after the skill has asked for it.
 
 Text that several skills must state identically lives in `shared/` and is
 pulled into each skill when it loads, with
-``!`cat '${CLAUDE_PLUGIN_ROOT}/shared/<file>.md'` `` (plus `Bash(cat:*)` in the
-skill's `allowed-tools`, or the skill aborts at start-up outside auto mode).
-Edit the shared file, never a copy; a skill adds only what is its own policy.
+``!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' <file>` ``, the file named without
+`.md`. Edit the shared file, never a copy; a skill adds only what is its own
+policy.
 
-- `shared/backlog-folder.md` — where the backlog folder is, what it holds, and
-  the documents' file format; used by every skill.
-- `shared/backlog-format.md` — the entries' file format; used by `backlog`,
-  `spec` and `wrap-up`.
+Never pull one in with `cat`: outside auto mode, Claude Code blocks it on files
+outside the project, whatever `allowed-tools` says. For each script a skill runs
+as it loads, its `allowed-tools` needs
+`Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/<script>.sh' *)`, quoted exactly like the
+command, unless it allows all of `Bash`; without it the skill aborts at start-up
+outside auto mode. Scripts keep LF line endings (`.gitattributes`).
+
+- `shared/backlog-folder.sh [<topic>…]` — not text but a script, used by every
+  skill in place of `print.sh`. It prints `shared/backlog-folder.md` (what the
+  folder holds, how its documents are found), then **Where it is**: the folder,
+  settled for the repo, with its source. Given topics, it also prints **How
+  records are written**: `how.md` and the named topics from `shared/cli/` or
+  `shared/files/`. `entries`: the record operations on entries, used by
+  `backlog`, `spec`, `implement`, `wrap-up` and `design-solution`.
+  `decisions`: creating a decision record, used by `design-solution`.
+  `documents`: starting a document, used by `diagnose`, `review-code`,
+  `review-tests` and `spike`. `fix` and `setup` write no records and pass none.
+  A skill pulls it in with
+  ``!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' <topic>…` ``.
+  It must always exit 0, or the skill aborts at start-up. Its lookup mirrors
+  Backlog.md's own (`resolveBacklogDirectory`); check it against Backlog.md's
+  source when Backlog.md changes.
+- `shared/backlog-format.md` — the entries' columns, description, ordinals and
+  what their fields mean; used by `backlog`, `spec` and `wrap-up`. The front
+  matter a skill writes for a new entry is in `shared/files/entries.md`: the
+  CLI writes its own.
 - `shared/spec-format.md` — how an entry holds its spec and log; used by
   `spec`, `implement` and `wrap-up`.
 - `shared/findings-format.md` — the findings documents' format; written by

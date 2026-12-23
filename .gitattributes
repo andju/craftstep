@@ -1,0 +1,2 @@
+# Skills run this through sh as they load; CRLF line endings would break it.
+*.sh text eol=lf

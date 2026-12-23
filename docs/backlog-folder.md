@@ -2,15 +2,32 @@
 
 Every file a skill hands to a later run lives in one folder, in
 [Backlog.md](https://github.com/MrLesk/Backlog.md)'s file format, which is why
-a [board](backlog-board.md) can show it all.
+a [board](backlog-board.md) can show it all. The skills write those files
+themselves, or partly through Backlog.md's CLI where it is installed — see
+[How the skills use the CLI](backlog-board.md#how-the-skills-use-the-cli).
 
 ## Where it is
 
-The skills find the folder the way Backlog.md finds its own: the folder a root
-`backlog.config.yml` names, then a `backlog/` or `.backlog/` holding a
-`config.yml` or a `tasks/` folder. With none, they create `backlog/`. Set the
-[`backlog`](configuration.md#projectmd) key only where that finds the wrong
-folder.
+Each skill settles the folder as it starts, and says which it is and why. It
+takes the first of:
+
+1. the [`backlog`](configuration.md#projectmd) section of `.claude/project.md`;
+2. the folder Backlog.md itself uses — the one a root `backlog.config.yml`
+   names as `backlog_directory`, else a `backlog/` or `.backlog/` with a
+   `config.yml`;
+3. a `backlog/` or `.backlog/` the skills already wrote to;
+4. a new `backlog/`, created by the first skill that writes to it.
+
+A `backlog/` that holds none of that is taken for someone else's, and the skill
+asks you for the path.
+
+The folder is a craftstep setting, so it should be set in `.claude/project.md`
+or in Backlog.md's config rather than in your `CLAUDE.md`: the skills don't look
+for it there.
+
+If you use the [board](backlog-board.md), prefer Backlog.md's config. A folder
+that only `.claude/project.md` names is one the board doesn't show, and the
+skills then edit its files rather than use the CLI.
 
 ## What it holds
 

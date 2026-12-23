@@ -74,7 +74,8 @@ file format: a feature's spec and implementation log sit in its backlog entry,
 next to the review findings, spike reports and decision records. See
 [The backlog folder](docs/backlog-folder.md) for what each file holds and what
 to commit. You can follow all of it on a kanban board if you like — see
-[Backlog board](docs/backlog-board.md); the skills don't need it.
+[Backlog board](docs/backlog-board.md); the skills don't need it, and use
+Backlog.md's CLI once you install it.
 
 ### A feature, end to end
 

@@ -16,23 +16,24 @@ run turns up a fact worth recording, propose it once you are done and let me app
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' documents`
 
 ## Step 0 — Load this project's conventions
 
-This skill needs two facts; for each, the first source that settles it wins:
+This skill needs three facts; for each, the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
    monorepo).
-2. **`.claude/project.md`**, sections `backlog`, `commands`. A missing file, section or key are
+2. **`.claude/project.md`**, sections `commands`. A missing file, section or key are
    all normal.
 3. **The repo itself** — manifest scripts, CI.
 
-- **backlog** — where the report goes, as **Where it is** above says.
+- **backlog** — where the report goes, already settled under **Where it is** above.
+- **cli** — how the report is started, already settled under **How records are written** above.
 - **commands** — how to install, build and run this project, for getting the worktree to a state
   where the spike can run. Infer from manifest scripts and CI.
 
-State both in one short block, each with the source that settled it.
+State them in one short block, each with the source that settled it.
 
 ## Step 1 — Agree the question before writing anything
 
@@ -75,8 +76,9 @@ size, the machine, the number of runs. One run is an anecdote; say so if that is
 
 ## Step 5 — Write the report
 
-A new document in the backlog's `docs/spikes/`, titled after the question — in my repo, the
-checkout this session started in, not the spike's worktree.
+A new document in the backlog's `docs/spikes/`, titled after the question and started as
+**Starting a document** above says — in my repo, the checkout this session started in, not the spike's
+worktree.
 
 The report is a working document, not a record: it serves the design or spec it feeds, whatever has
 to outlive it is carried into that document, and afterwards it is mine to archive or delete. It

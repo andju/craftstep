@@ -14,7 +14,7 @@ column is its `ordinal` — lowest first; entries without an ordinal come after 
     works from it until `/craftstep:wrap-up` closes it.
   - `Done` — closed.
 - **`archive/tasks/`**, **`completed/`** and **`archive/drafts/`** — entries archived from the
-  board. Only read to look up IDs and the status of a dependency.
+  board.
 
 **Reading it.** Never read the backlog whole. Grep `tasks/` — and `drafts/`, where the run deals
 with drafts — once for `^(id|title|status|ordinal|labels):|^\s+- slice\s*$` with file names: that
@@ -22,27 +22,9 @@ gives every entry, its column, its place and its kind — `slice` when its label
 on the `labels:` line or as a `- slice` line below it, `added directly` when they don't. Read an entry's front matter — up to its second `---` line — only where you need
 its dependencies, and its whole file only where you have to change, move or remove it.
 
-**File names and IDs.** A file is named `<id in lower case> - <title>.md`, the title with spaces
-turned into `-` and anything but letters, digits, `-` and `.` dropped. The ID in the name must match
-the `id:` line. A new entry takes the next free number: for a task, the highest `task-<n>` among the
-file names in `tasks/`, `archive/tasks/` and `completed/`, plus one; for a draft, the highest
-`draft-<n>` in `drafts/` and `archive/drafts/`, plus one. Ignore anything after a `.` in the number.
+**The description** comes right after the front matter:
 
-````markdown
----
-id: TASK-<n>
-title: '<title>'
-status: <column>
-assignee: []
-created_date: '<YYYY-MM-DD>'
-labels: []
-dependencies:
-  - TASK-<n>
-documentation:
-  - <repo-relative path of the decision record>
-ordinal: <number>
----
-
+```markdown
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
@@ -52,27 +34,22 @@ What the entry covers, the requirements already settled, and why it's wanted —
 `/craftstep:spec` can start from this entry alone. Then any open points, each one a question the
 spec interview has to answer.
 <!-- SECTION:DESCRIPTION:END -->
-````
+```
 
-- **Drafts** sit in `drafts/` and use `id: DRAFT-<n>`, `status: Draft`, and no `ordinal`.
-- **`title`** is single-quoted when a skill writes it, a `'` inside doubled (`'Don''t'`). The board
-  drops the quotes when it saves an entry, unless YAML needs them: compare a title by its value,
-  never by its quotes, and leave an unquoted title as it is unless you change it.
-- **`labels`** holds `slice` on an entry `/craftstep:wrap-up` cut from a feature — one item per
-  line, the way the board writes lists: `labels:`, then `  - slice` — and is `[]` on any other
-  entry a skill creates. To mark an entry that already has labels, add `slice` to its list in the
-  style the list is written in, and keep the others. If I take the label off, the entry is
-  `added directly` from then on.
-- **`dependencies`** lists IDs of other tasks (`dependencies: []` when there are none). One is met
-  when that task's `status` is `Done`, wherever it is: `tasks/`, `archive/tasks/` or `completed/`.
-  A task in any other column isn't met yet; one that can't be found, or was archived short of
-  `Done`, never will be — until I take its ID out. A draft gets
-  a new ID once it's promoted, so it can't be depended on: a dependency on a draft, or on something
-  in the code, goes into the description instead.
+**The front matter's fields:**
+
+- **`title`** may be quoted or not: the board drops the quotes when it saves an entry, unless YAML
+  needs them. Compare a title by its value, never by its quotes.
+- **`labels`** holds `slice` on an entry `/craftstep:wrap-up` cut from a feature; any other entry a
+  skill creates gets no label. If I take the label off, the entry is `added directly` from then on.
+- **`dependencies`** lists IDs of other tasks. One is met when that task's `status` is `Done`,
+  wherever it is: `tasks/`, `archive/tasks/` or `completed/`. A task in any other column isn't met
+  yet; one that can't be found, or was archived short of `Done`, never will be — until I take its
+  ID out. A draft gets a new ID once it's promoted, so it can't be depended on: a dependency on a
+  draft, or on something in the code, goes into the description instead.
   A dependency is recorded only on the entry that waits. Never write into an entry — its
   description or anywhere else — which entries wait on it.
-- **`documentation`** holds the decision record's path, relative to the repo root; leave the field
-  out when there is none.
+- **`documentation`** holds the decision record's path, relative to the repo root.
 - Fields I or the board added — `priority`, `milestone`, `references`, any label but `slice`, extra
   sections — are mine: leave them as they are.
 
@@ -80,4 +57,4 @@ spec interview has to answer.
 `1000` (`1000` in an empty column); at the top, half its lowest, rounded down — never `0` or less;
 between two entries, a whole number between theirs. Where no whole number fits, or an entry in the
 column has no ordinal, first renumber the column `1000`, `2000`, … in its current order — those
-`ordinal:` lines only.
+ordinals only, each entry moved within its column.

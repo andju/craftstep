@@ -19,11 +19,11 @@ worth recording, propose it once you are done and let me apply it.
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' documents`
 
 ## The findings format
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' findings-format`
 
 ## Step 0 — Load this project's conventions
 
@@ -31,13 +31,14 @@ Resolve each fact independently; the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages in a
    monorepo).
-2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`. A missing file, section or key
+2. **`.claude/project.md`**, sections `commands`, `tests`. A missing file, section or key
    are all normal.
 3. **The repo itself** — manifest scripts, CI, existing test layout.
 
 What each fact is, and how to infer it from the repo:
 
-- **backlog** — the folder the finding is written to, as **Where it is** above says.
+- **backlog** — the folder the finding is written to, already settled under **Where it is** above.
+- **cli** — how a new findings document is started, already settled under **How records are written** above.
 - **commands** — how to run the thing that fails: a test tier, the build, the app. Infer from
   manifest scripts and CI.
 - **tests** — how test files are named, to find the tests around the failing code and to say which
@@ -92,7 +93,8 @@ bugs across runs until I archive or delete it — **never read it whole**:
 
 - **It exists** — grep `^### ` for the highest number; this finding is the next. Add its checklist
   line after the last line matching `^- \[`, and its section at the end of the file, with Edit.
-- **There is none** — start a new document, titled `Bug findings`, with the header below.
+- **There is none** — start a new document, titled `Bug findings`, as **Starting a
+  document** above says, with the header below.
 
 **Write what only this run knows, and stop there** — as the format above says. What is this skill's
 own:
