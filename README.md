@@ -2,7 +2,9 @@
 
 Claude Code plugin with single-step skills for design, implementation, and
 review. Run each one when you reach that step; it writes its output to disk and
-hands control back.
+hands control back. What the skills record about your work is plain Markdown in
+[Backlog.md](#works-with-backlogmd)'s file format, so you can also follow it on
+a kanban board.
 
 The goal is to keep the developer in control of the process, with room to
 course-correct early rather than after a large diff has already landed. The
@@ -13,6 +15,30 @@ The plugin is intended for small to medium-sized projects maintained by single
 developers or small teams. For more complex setups or full automation, an
 [alternative framework](docs/alternatives.md) might work better.
 
+## Skills
+
+Each skill is invoked as `/craftstep:<name>`.
+
+| Skill | Leaves on disk | Recommended model |
+|---|---|---|
+| [`setup`](docs/steps.md#setup) | `.claude/project.md`, for all other skills | Haiku |
+| [`design-solution <problem>`](docs/steps.md#design-solution) | a decision record, for `spec` | Opus, or Fable for a one-way door (xhigh) |
+| [`spike <question>`](docs/steps.md#spike) | a spike report, for `design-solution` or `spec` | Sonnet, or Opus (medium) |
+| [`spec <feature>`](docs/steps.md#spec) | a spec in the feature's backlog entry, for `implement` | Opus (xhigh) |
+| [`implement`](docs/steps.md#implement) | code gated and checked against the spec; a log of what you decided in the entry, for `wrap-up` | Opus (high–xhigh) |
+| [`review-code <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings, for `fix` | Opus (xhigh) |
+| [`review-tests <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings, for `fix` | Opus (xhigh–max) |
+| [`fix [finding]`](docs/steps.md#fix) | the fix, ticked off in the checklist | Opus (high) |
+| [`wrap-up`](docs/steps.md#wrap-up) | deferred work in the backlog, for `spec`; the entry closed; a commit message | Sonnet |
+| [`backlog add\|move\|archive\|drop`](docs/steps.md#backlog) | an entry in the backlog, for `spec` or `design-solution` | Sonnet |
+| [`diagnose <symptom>`](docs/steps.md#diagnose) | a finding, for `fix` | Opus (high–xhigh) |
+
+`implement` and `fix` hand their larger edits to a subagent on the `sonnet`
+alias; the model above is for your session. Line-ups change faster than the
+demands of a step do, so [the step details](docs/steps.md) also say what each
+step needs from a model — that part still tells you what to pick when the
+recommendation dates.
+
 ## Installation
 
 > [!WARNING]
@@ -21,8 +47,7 @@ developers or small teams. For more complex setups or full automation, an
 > you update.
 
 craftstep is installed from its [GitHub repository](https://github.com/andju/craftstep),
-which doubles as a plugin marketplace named `craftstep`. The skills are then
-available as `/craftstep:<name>`.
+which doubles as a plugin marketplace named `craftstep`.
 
 ### Claude Code (CLI)
 
@@ -68,13 +93,8 @@ Pick the path that fits the change:
 | **Park a feature for later** | `backlog add` |
 
 Every step hands over through a file, not a context window, so each one can
-start in a fresh session. Those files all live in one backlog folder,
-`backlog/` at the repo root, in [Backlog.md](https://github.com/MrLesk/Backlog.md)'s
-file format: a feature's spec and implementation log sit in its backlog entry,
-next to the review findings, spike reports and decision records. See
-[The backlog folder](docs/backlog-folder.md) for what each file holds and what
-to commit. You can follow all of it on a kanban board if you like — see
-[Backlog board](docs/backlog-board.md); the skills don't need it.
+start in a fresh session. Those files live in one
+[backlog folder](#works-with-backlogmd) in your repo.
 
 ### A feature, end to end
 
@@ -110,27 +130,32 @@ and the half-finished code off `main` until you're happy with all three.
    /craftstep:wrap-up
    ```
 
-## Skills
+## Works with Backlog.md
 
-| Skill | Leaves on disk | Recommended model |
-|---|---|---|
-| [`setup`](docs/steps.md#setup) | `.claude/project.md` | Haiku |
-| [`design-solution <problem>`](docs/steps.md#design-solution) | a decision record | Opus, or Fable for a one-way door (xhigh) |
-| [`spike <question>`](docs/steps.md#spike) | a spike report | Sonnet, or Opus (medium) |
-| [`spec <feature>`](docs/steps.md#spec) | a spec, in the feature's backlog entry | Opus (xhigh) |
-| [`implement`](docs/steps.md#implement) | code gated and checked against the spec; a log of what you decided, in the entry | Opus (high–xhigh) |
-| [`review-code <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh) |
-| [`review-tests <scope>`](docs/steps.md#review-code-and-tests) | a checklist of findings | Opus (xhigh–max) |
-| [`fix [finding]`](docs/steps.md#fix) | the fix, ticked off in the checklist | Opus (high) |
-| [`wrap-up`](docs/steps.md#wrap-up) | deferred work in the backlog; the entry closed; a commit message | Sonnet |
-| [`backlog add\|move\|archive\|drop`](docs/steps.md#backlog) | an entry in the backlog | Sonnet |
-| [`diagnose <symptom>`](docs/steps.md#diagnose) | a finding for `fix` | Opus (high–xhigh) |
+craftstep keeps its files in the format of
+[Backlog.md](https://github.com/MrLesk/Backlog.md), a task manager that stores
+everything as Markdown in your repo. For your project, that means:
 
-`implement` and `fix` hand their larger edits to a subagent on the `sonnet`
-alias; the model above is for your session. Line-ups change faster than the
-demands of a step do, so [the step details](docs/steps.md) also say what each
-step needs from a model — that part still tells you what to pick when the
-recommendation dates.
+- **A kanban board without extra upkeep.** Each feature is a card that the
+  skills move from `To Do` through `In Progress` to `Done`. Open the board in
+  the browser, the terminal or VS Code; there is nothing to export or sync.
+- **The whole story of a feature on one page.** Its task page holds the spec,
+  the acceptance criteria ticked off as they are proven, the implementation log
+  and the final summary. Review findings, spike reports and decision records
+  have their own pages on the board.
+- **You and the skills share the same files.** Drag a card to change its
+  priority or edit a task on the board, and the next skill you run works from
+  that.
+- **No lock-in and no extra service.** It is all plain Markdown in `backlog/`,
+  versioned with your code if you commit it.
+
+Backlog.md is optional. The skills work without it, and you can add it at any
+time: the files are already in its format. Once its CLI is set up, the skills
+use it to create and move entries.
+
+[Backlog board](docs/backlog-board.md) covers the setup, which is a viewer and a
+short config file. [The backlog folder](docs/backlog-folder.md) explains what
+each file holds and what to commit.
 
 ## Compatibility
 

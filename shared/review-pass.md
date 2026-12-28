@@ -31,5 +31,5 @@ low confidence with the one thing that would settle it. A clean scope produces a
 and saying so is the correct outcome — never pad it.
 
 **The document** is a new one in the backlog's `docs/findings/`, in the findings format above; an
-earlier review stays as it is. A long one goes in parts: Write the front matter, header and
-checklist first, then append the findings in order with Edit.
+earlier review stays as it is. Start it as **Starting a document** above says. A long one goes in
+parts: the header and checklist first, then the findings, appended in order with Edit.

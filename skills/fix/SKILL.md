@@ -28,18 +28,18 @@ Never `git stash`, `restore`, `checkout`, `reset` or `clean`; an edit is undone 
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh'`
 
 ## The findings format
 
 The format below is written for the skills that write a findings document; here it is what you
 read. You are the fixer it names.
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' findings-format`
 
 ## Step 0 — This project's conventions, resolved when the brief needs them
 
-**Resolve only the `backlog` now** — as **Where it is** above says, stated with its source: step 1
+**State only the `backlog` now** — settled under **Where it is** above, with its source: step 1
 looks for the findings documents in it. Step 2 needs no project fact, so a run that finds no
 document, or closes its finding as already gone or not a defect, resolves nothing else. When step 3
 writes the brief, resolve each fact independently; the first source that settles it wins:
@@ -59,9 +59,9 @@ What each fact feeds:
 
 ## Step 1 — Pick the finding
 
-**Find the documents** with one grep of the backlog's `docs/findings/` for `^title:`, with file
-names. For each kind the format above names, the newest document — the highest `doc-<n>` — is
-the one this run works; an older one only when I name it.
+**Find the documents** with one grep of the backlog's `docs/findings/` for `^(id|title):`, with
+file names. For each kind the format above names, the newest document — the highest `doc-<n>` in
+its `id:` line — is the one this run works; an older one only when I name it.
 
 **Never read a findings document whole.** Work it with greps and ranged reads:
 

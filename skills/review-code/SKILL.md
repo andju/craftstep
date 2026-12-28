@@ -2,7 +2,7 @@
 name: review-code
 description: Review a scope I name — uncommitted changes, a folder, a branch — and write the findings as a new checklist document in the backlog, for /craftstep:fix to work through. Never fixes what it finds and excludes tests.
 argument-hint: "what to review — e.g. uncommitted changes, src/api, since main; blank asks"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' *), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' *), Bash(backlog:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 ---
 
@@ -17,15 +17,15 @@ propose it once you are done and let me apply it.
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' documents`
 
 ## The findings format
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/findings-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' findings-format`
 
 ## How a review reads
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/review-pass.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' review-pass`
 
 ## Step 0 — Load this project's conventions
 
@@ -33,14 +33,15 @@ Resolve each fact independently; the first source that settles it wins:
 
 1. **The project's CLAUDE.md** — usually in context; read from disk if not (non-root packages
    in a monorepo).
-2. **`.claude/project.md`**, sections `backlog`, `commands`, `tests`, `docs`, `reuse`. A missing
+2. **`.claude/project.md`**, sections `commands`, `tests`, `docs`, `reuse`. A missing
    file, section or key are all normal.
 3. **The repo itself** — manifest, CI, lint/formatter/type config, test and docs layout.
 
 What each fact does here:
 
-- **backlog** — where the review is written, and a folder the review set leaves out: as **Where it
-  is** above says.
+- **backlog** — where the review is written, and a folder the review set leaves out: already settled under
+  **Where it is** above.
+- **cli** — how the review is started, already settled under **How records are written** above.
 - **commands** — lint, formatter, types; their config sets the standards step 2 reviews against.
 - **tests** — how to identify test files, that drop out of the review set wherever they sit.
 - **docs** — which docs are user-facing, for findings about docs the code has outgrown. If none

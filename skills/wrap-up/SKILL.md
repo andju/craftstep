@@ -2,7 +2,7 @@
 name: wrap-up
 description: Close out a feature — move the spec's deferred slices into the backlog, close its entry with a final summary, and draft the commit message. Never commits, pushes or touches code.
 argument-hint: "optional — the entry's ID when several are In Progress, and anything the commit message should mention; blank is fine"
-allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(cat:*), Write, Edit, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Bash(git:*), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' *), Bash(sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' *), Bash(backlog:*), Write, Edit, AskUserQuestion
 disable-model-invocation: true
 ---
 
@@ -19,11 +19,11 @@ you are done and let me apply it.
 
 ## The backlog
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/backlog-folder.sh' entries`
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/backlog-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' backlog-format`
 
-!`cat '${CLAUDE_PLUGIN_ROOT}/shared/spec-format.md'`
+!`sh '${CLAUDE_PLUGIN_ROOT}/shared/print.sh' spec-format`
 
 **Entries this skill writes** are tasks, never drafts — leave `drafts/` alone. Each gets the
 `slice` label, and its description starts with the origin line
@@ -33,8 +33,8 @@ with nothing else — and says why the slice was deferred.
 
 ## Step 0 — Load this project's conventions
 
-This skill needs one fact: the **backlog**, as **Where it is** above says. State it, with the
-source that settled it.
+This skill needs two facts: the **backlog**, already settled under **Where it is** above, and **cli**,
+already settled under **How records are written**. State both, with the source that settled each.
 
 ## Step 1 — Take stock
 
@@ -76,7 +76,8 @@ What goes into the backlog, in this order, each entry given a column and a place
 on it waited for the whole feature, and the work parked here is part of it — but
 `/craftstep:spec next` counts a dependency met once its `status` is `Done`, which step 3 sets. So
 every entry in `tasks/` that depends on this feature's entry must also depend on each entry this run
-parked: append their IDs to its `dependencies`, skipping any it already lists. Find them with one
+parked: add their IDs to its `dependencies` (**Add to an entry's lists**), skipping any it already
+lists. Find them with one
 grep of `tasks/` for the ID as a list item (`^\s*- <ID>\s*$`), then read each match's front matter to
 confirm the line is under `dependencies:`. Leave entries in `Done` alone, and drafts too, but name
 any draft that lists it in the report. Nothing else in those files changes.
@@ -93,9 +94,9 @@ otherwise `To Do`.
 2. Before the first entry without the `slice` label.
 3. At the end.
 
-The ordinal for that spot follows **Ordinals** above. In `dependencies`, a slice parked earlier in
-this run is listed by the ID you just gave it; `documentation` holds the record the spec cites for
-that slice.
+The ordinal for that spot follows **Ordinals** above. Each new entry is written as **Create an entry**
+says, with the `slice` label. In `dependencies`, a slice parked earlier in this run is listed
+by the ID it was given; `documentation` holds the record the spec cites for that slice.
 
 Carry each slice across as the spec states it; don't re-scope, merge or improve one. A slice too
 thin to write a spec from is completed from the rest of the spec — its **feature** (the
@@ -111,7 +112,8 @@ Nothing deferred — say so, and change no other entry.
 change two things in the feature's entry, even if items were deferred or dropped — the parked
 entries carry what is left:
 
-- **`status`** — `Done`.
+- **`status`** — `Done`, as **Move an entry** says. The entry closes even with criteria open, where
+  step 1 left any.
 - **The final summary** — added as the format above says: what was built, in two or three sentences
   drawn from the spec's **feature** and **Approach**; each logged decision that changed what was
   built; the work items dropped; and the entries parked, by ID and title. Under 120 words.

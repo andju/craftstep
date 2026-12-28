@@ -6,7 +6,18 @@ kanban board. That lets you follow everything the skills write on a board:
 entries in their columns, a feature's spec and log on its task page, findings
 documents and spike reports on the Documents page, decision records on the
 Decisions page. It is optional: the skills read and write the files themselves
-and never need Backlog.md.
+and never need Backlog.md. Install it whenever you like — the files are already
+in its format, and from then on the skills
+[use its CLI](#how-the-skills-use-the-cli) for what it does better.
+
+> [!WARNING]
+> **Don't run `backlog init`.** The board doesn't need it, and it offers to
+> write Backlog.md's agent instructions into `AGENTS.md` and an existing
+> `CLAUDE.md` (with `--defaults`, without asking). They tell Claude to change
+> records only through the CLI, competing with the craftstep skills, which
+> always write some text straight into the files. If you already have them,
+> remove them: until you do, every craftstep skill that writes to the backlog
+> stops. See [The setup the skills need](#the-setup-the-skills-need).
 
 ## Setting it up
 
@@ -39,26 +50,24 @@ remote_operations: false
   get its spec yet, to `Later`.
 - **`check_active_branches`** and **`remote_operations`** keep the board on
   your current checkout, which is what the skills see. Left on, the board
-  shows task states from other branches and runs `git fetch`.
+  shows task states from other branches and runs `git fetch`. Turning
+  `check_active_branches` on has one upside: where the skills use the CLI, a
+  new entry, document or decision record gets an ID no local branch or
+  worktree has used yet.
+- **Leave `auto_commit` off.** The craftstep skills never commit; where it's
+  on, they edit the files rather than run a CLI that would.
 
-A backlog folder anywhere but `backlog/` or `.backlog/` — one you set in
-[`backlog`](configuration.md#projectmd) — also needs a `backlog.config.yml` at
-the repo root, naming it as `backlog_directory`, with a `project_name`:
-Backlog.md ignores that file without one.
+To keep the backlog folder anywhere but `backlog/` or `.backlog/`, put these
+settings in a `backlog.config.yml` at the repo root instead, with the folder as
+`backlog_directory`. The skills find the folder there too, so it needs no
+[`backlog`](configuration.md#projectmd) entry. Backlog.md ignores that file
+without a `project_name`, and while it reads that file, it ignores any
+`config.yml` in the folder.
 
-The first time the board starts, Backlog.md writes its remaining defaults into
-the config — `task_prefix: "task"`, the port, and so on. Keep them, keep
-`task_prefix` at `task`, and commit the file.
+The skills number entries `TASK-<n>`, Backlog.md's default. If your config
+sets a `task_prefix`, keep it at `task`. Commit the file.
 
-### 3. Don't run `backlog init`
-
-The board doesn't need it. `backlog init` sets up a new project and offers to
-write Backlog.md's own agent workflow into `AGENTS.md` or `CLAUDE.md`. That
-workflow tells Claude to manage tasks through the CLI, which competes with the
-craftstep skills. For the same reason, don't add Backlog.md's MCP server to
-Claude Code. If you already ran `init`, remove the instructions it added.
-
-### 4. Open the board
+### 3. Open the board
 
 ```
 backlog browser
@@ -67,6 +76,33 @@ backlog browser
 opens the board at `http://localhost:6420`; `backlog board` shows it in the
 terminal. Don't start it with `--host`: anyone who can reach the server can
 change the backlog.
+
+The first `backlog` command you run adds a `backlog_data_version` line to
+`config.yml`. Commit it with the rest of the folder.
+
+## The setup the skills need
+
+A craftstep skill that writes to the backlog stops before writing anything if
+your `CLAUDE.md`, or a file it imports such as `AGENTS.md`, tells Claude to
+write to the backlog in another way than the skill does. It quotes the
+instruction and ends the run; fix the setup, then run the skill again:
+
+| The instruction | The fix |
+|---|---|
+| Rules out editing the backlog's files directly, as the block `backlog init` writes does | Remove it. For Backlog.md's own block, that means the whole block, start and end markers included; only `backlog init` adds it back. |
+| Says to use the `backlog` CLI, but the skill edits the files | Remove it, or set up the CLI as below. The skill says why it doesn't use the CLI. |
+
+**Then start a new Claude Code session.** The old one still holds the
+instructions you removed.
+
+The skills need no CLI. For them to use it, all of these must hold:
+
+- `backlog --version` prints 2.0.2 or later.
+- Backlog.md's config is in place, as in [step 2](#2-set-the-columns), with
+  `auto_commit` off and no `projects`.
+- That config is for the folder the skills use. If `.claude/project.md` has a
+  [`backlog`](configuration.md#projectmd) section, it names the same folder;
+  the simplest is to leave the section out.
 
 ## Using it
 
@@ -108,23 +144,45 @@ Some things to know:
 - **Edit an entry's text freely** on its task page. When `/craftstep:spec`
   writes the spec for an entry it reads all of it, so acceptance criteria or
   notes you add there count. When you edit a spec, keep each acceptance
-  criterion on one line; comments such as `<!-- Is this correct? -->` survive
-  the board. Feel free to populate the fields the skills don't use — like
-  milestone, priority, labels other than `slice`, or assignees.
-- **Retitling renames the file.** The skills find entries, documents and
-  decision records by their front matter, so nothing they do breaks — but an
-  entry's `documentation` holds a decision record's path: update it after you
-  retitle the record.
+  criterion on one line; comments such as `<!-- Is this correct? -->` stay in
+  the file, where `/craftstep:spec` finds them, but the web board shows them
+  only while you edit the text. Feel free to populate the fields the skills
+  don't use — like milestone, priority, labels other than `slice`, or
+  assignees.
+- **Retitling an entry renames its file**; retitling a document or decision
+  record keeps the file's name, and one created on the board is named after
+  its title alone. The skills find all of them by their front matter, so
+  nothing they do breaks.
 - **A task created on the board** lacks the line about where it came from that
   the skills write. That's fine; nothing depends on it.
 
-## What it doesn't do here
+## How the skills use the CLI
 
-- **Keeping IDs unique across branches.** The skills number new entries,
-  documents and decision records from the files in the current checkout. Two
-  branches that each add one can both use `TASK-13`. After merging,
-  `backlog doctor` shows such pairs, and `backlog doctor --fix` gives a
-  duplicate task a new ID. Check what depends on it afterwards.
+Where Backlog.md 2.0.2 or later is installed and set up for the backlog
+folder, as [step 2](#2-set-the-columns) does,
+the skills create, move, archive and delete records through the `backlog`
+CLI, and tick acceptance criteria with it. Backlog.md then picks IDs and file
+names, applies your config, and records each status change in the task's
+history, as if you had done it on the board. The text inside an entry — its
+description, spec, log, summary — and the body of a document or decision
+record they still write into the file, which Backlog.md keeps as written.
+Which way applies is checked as a skill starts, and only the instructions for
+that way are loaded; every skill that writes records says which it is.
 
-Tested with Backlog.md 1.57.4. The VS Code extension wasn't tested with
+They edit the files instead when any of the
+[conditions for the CLI](#the-setup-the-skills-need) doesn't hold.
+
+One difference to know: `/craftstep:backlog drop` through the CLI also takes
+the dropped entry's ID out of every entry that depended on it, and names them.
+Editing the files, those entries keep the ID, for you to change.
+
+The skills don't keep IDs unique across all local branches unless they use the
+CLI and `check_active_branches` is on. With it off, the CLI still avoids IDs
+used in the repo's other worktrees. Editing the files, they number new entries,
+documents and decision records from the current checkout, so two branches that
+each add one can both use `TASK-13`; so can two clones. After merging,
+`backlog doctor` shows such pairs, and `backlog doctor --fix` gives a duplicate
+task a new ID. Check what depends on it afterwards.
+
+Written for Backlog.md 2.1.1. The VS Code extension wasn't tested with
 craftstep.

@@ -11,6 +11,10 @@ three sources that settles it: the repo's own `CLAUDE.md`, then
 `.claude/project.md`, then inference from the repo itself — and it says which
 facts were inferred.
 
+`backlog`, where the skills keep their files, is a craftstep setting, so it
+should go in `.claude/project.md` or in Backlog.md's own config rather than in
+`CLAUDE.md`. See [Where it is](backlog-folder.md#where-it-is).
+
 Put a fact in `CLAUDE.md` when every session should have it in context anyway;
 put it in `.claude/project.md` when only the skill that asks for it needs it — that
 file is read on demand, so facts parked there cost no context in sessions where no
@@ -37,7 +41,8 @@ one more thing to keep current.
      implementation log), findings documents, spike reports, and decision
      records unless `decisions` points elsewhere. Set it only where the
      skills would find the wrong folder; unset, they find it as Backlog.md
-     does and fall back to `backlog/`. See The backlog folder for what it
+     does and fall back to `backlog/`. With the board, set the folder in
+     Backlog.md's config instead. See The backlog folder for what it
      holds, Backlog board for the optional board. -->
 
 ## decisions
