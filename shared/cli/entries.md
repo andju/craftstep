@@ -7,9 +7,9 @@ an entry is a direct edit. The CLI picks IDs and file names itself.
   which prints `Created draft DRAFT-<n>`. Then write the description into that file, below the
   front matter, as the entries' format shows.
 - **Move an entry** — to another column, another place, or both: `backlog task edit <ID>` with
-  `-s '<column>'`, `--ordinal <n>`, or both. Into `Done` with an acceptance criterion left unticked,
-  the CLI refuses without `--force`: add it only where the skill says to close an entry with
-  criteria open.
+  `-s '<column>'`, `--ordinal <n>`, or both. Into `Done`, the CLI refuses while an acceptance
+  criterion or a Definition of Done item is unticked, and lists them: repeat the command with
+  `--force`, leave their boxes unticked, and name them in the report.
 - **Add to an entry's lists.** `backlog task edit <ID>` with `--add-dep <ID>`, `--add-label slice`
   or `--add-doc '<path>'`. Never `--dep`, `-l` or `--doc` on an edit: they replace the whole list.
   The CLI refuses a dependency on a task it can't find.

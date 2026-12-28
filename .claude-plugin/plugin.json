@@ -1,7 +1,7 @@
 {
   "name": "craftstep",
-  "description": "Skills for individual steps of the software development lifecycle - design, implementation and review - each invoked when you hit that step.",
-  "version": "0.4.0-beta.6",
+  "description": "Single-step skills for design, implementation, and review. Run each one when you reach that step; it writes its output to disk and hands control back.",
+  "version": "0.4.0",
   "author": {
     "name": "andju",
     "url": "https://github.com/andju"

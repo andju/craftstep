@@ -59,7 +59,7 @@ folder_config() {
 
 # Sets bl_folder and bl_config to the folder and config Backlog.md would use at the repo root, or
 # leaves both empty where it finds no project there. Mirrors resolveBacklogDirectory in Backlog.md
-# 2.0.5 (src/utils/backlog-directory.ts). A root config counts only with a `project_name` or
+# 2.1.1 (src/utils/backlog-directory.ts). A root config counts only with a `project_name` or
 # `projects`, and then it is the config: the folder needs none of its own.
 backlog_md_project() {
   bl_folder=
