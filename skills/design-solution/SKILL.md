@@ -15,10 +15,9 @@ contaminates the criteria that are supposed to judge it.
 **Steps 1–4 each end with a checkpoint.** Don't start the next step until I've answered it. If
 I tell you to skip ahead, do — and say in one line what that costs.
 
-**This skill only writes the record under `decisions`** — and, when the run started from a backlog
-entry, that entry's `documentation`, `status` and `ordinal`. It never touches other files,
-other backlog entries, `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth
-recording, propose it once you are done and let me apply it.
+**This skill writes only the record under `decisions`** — and, when the run started from a backlog
+entry, that entry's `documentation`, `status` and `ordinal`. If the run turns up a fact worth
+recording in `.claude/project.md` or CLAUDE.md, propose it at the end.
 
 ## The backlog
 

@@ -10,9 +10,8 @@ We are answering a question, not building a feature (if that's empty, ask what t
 before anything else): $ARGUMENTS
 
 **This skill writes one file in my repo: the report, a new document in the backlog.** Everything
-else it writes lands in the spike's worktree. It never edits a decision record, a spec,
-`.claude/project.md` or CLAUDE.md, and never merges, cherry-picks or copies spike code back. If the
-run turns up a fact worth recording, propose it once you are done and let me apply it.
+else lands in the spike's worktree, and no spike code is merged, cherry-picked or copied back. If
+the run turns up a fact worth recording in `.claude/project.md` or CLAUDE.md, propose it at the end.
 
 ## The backlog
 

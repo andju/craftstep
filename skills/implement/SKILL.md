@@ -9,12 +9,9 @@ disable-model-invocation: true
 We are implementing a spec that `/craftstep:spec` wrote into a backlog entry and I reviewed.
 Scope for this run (if that's empty, implement the whole spec): $ARGUMENTS
 
-You are the orchestrator, running in my session, and **every step in this file is yours**.
-The implementation is not: the spec's work items, and the tests and docs that go with them,
-belong to the `spec-implementer` subagent. They are always delegated. Nothing is committed
-unless I ask. **What you write yourself is the entry's implementation notes — the log — and its
-acceptance criteria's boxes**: never the rest of the entry, other entries, `.claude/project.md` or
-CLAUDE.md.
+You are the orchestrator: the `spec-implementer` subagent writes the code, tests and docs, never
+you. In the backlog, you write only this entry's implementation notes and its acceptance criteria's
+boxes. Commit nothing unless I ask.
 
 **Stopping rule.** Anywhere below, "stop and ask" means: report what you found, ask me, and
 wait. Never improvise around it, re-scope an item to dodge it, or duplicate code to route

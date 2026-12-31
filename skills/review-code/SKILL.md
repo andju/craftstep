@@ -8,12 +8,8 @@ disable-model-invocation: true
 
 We are reviewing code. Scope for this run (blank → step 1 settles it with me): $ARGUMENTS
 
-The findings land on disk as one document, a code review: read by me, and worked through one
-finding at a time by `/craftstep:fix`, in a later session that has no memory of this review.
-
-**This skill writes one file: a new code review in the backlog.** It never touches other files,
-`.claude/project.md` or CLAUDE.md. If the run turns up a fact worth recording,
-propose it once you are done and let me apply it.
+**This skill writes one file: a new code review in the backlog.** `/craftstep:fix` works through it one
+finding at a time, in later sessions that have no memory of this review.
 
 ## The backlog
 

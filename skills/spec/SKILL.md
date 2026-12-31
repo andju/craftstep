@@ -9,10 +9,8 @@ disable-model-invocation: true
 We are writing the spec for a new feature (if that's empty, ask what we're building
 before anything else): $ARGUMENTS
 
-**This skill writes one file: the backlog entry that holds the spec.** The entry moves to
-`In Progress`; a feature that isn't in the backlog yet gets a new entry. It never touches other
-entries, other files, `.claude/project.md` or CLAUDE.md. If the run turns up a fact worth
-recording, propose it once you are done and let me apply it.
+**This skill writes one file: the backlog entry that holds the spec.** If the run turns up a fact
+worth recording in `.claude/project.md` or CLAUDE.md, propose it at the end.
 
 ## The backlog
 

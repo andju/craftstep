@@ -9,10 +9,9 @@ disable-model-invocation: true
 We are diagnosing a bug, not fixing it (if that's empty, ask what goes wrong before anything
 else): $ARGUMENTS
 
-**This skill writes one file: the bug findings document in the backlog.** It never edits code,
-tests or config — not to fix, and not to instrument: a probe is a command you run, and it leaves
-nothing on disk. It never touches `.claude/project.md` or CLAUDE.md. If the run turns up a fact
-worth recording, propose it once you are done and let me apply it.
+**This skill writes one file: the bug findings document in the backlog.** Don't edit code even to
+instrument it: a probe is a command you run, and it leaves nothing on disk. If the run turns up a
+fact worth recording in `.claude/project.md` or CLAUDE.md, propose it at the end.
 
 **The working tree may hold my uncommitted work.** Never `git stash`, `restore`, `checkout`,
 `reset`, `clean` or `bisect`. History is read with `git log`, `git blame` and `git show`.

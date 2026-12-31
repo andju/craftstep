@@ -9,13 +9,8 @@ disable-model-invocation: true
 We are closing out a feature whose spec was implemented. Notes for this run (may be
 empty): $ARGUMENTS
 
-**This skill writes only backlog entries:** new ones for the deferred work, the `dependencies` of
-entries waiting on this feature, the `ordinal` lines of a column **Ordinals** has it renumber, and
-the feature's own entry, which it closes. It deletes nothing,
-never touches code, other files, `.claude/project.md` or CLAUDE.md, and never commits, pushes or
-opens a PR. Its scope is this feature: findings documents and spike reports are not its business —
-don't read, report on or archive them. If the run turns up a fact worth recording, propose it once
-you are done and let me apply it.
+**This skill writes only backlog entries**, deletes nothing, and never commits, pushes or opens a PR.
+Findings documents and spike reports are out of scope: don't read, report on or archive them.
 
 ## The backlog
 

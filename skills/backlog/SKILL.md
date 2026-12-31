@@ -9,10 +9,8 @@ disable-model-invocation: true
 We are changing the backlog by hand (if that's empty, ask which action — **add**, **move**,
 **archive** or **drop** — and on what, before anything else): $ARGUMENTS
 
-**This skill writes backlog entries only.** It never writes a spec, never touches documents,
-decision records, code, `.claude/project.md`, CLAUDE.md or any Backlog.md config file, and never
-commits. If the run turns up a fact worth recording, propose it once you are done and let me apply
-it.
+**This skill writes backlog entries only**, and never commits. If the run turns up a fact worth
+recording in `.claude/project.md` or CLAUDE.md, propose it at the end.
 
 ## The backlog
 

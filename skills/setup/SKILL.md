@@ -9,9 +9,8 @@ disable-model-invocation: true
 We are setting up the project facts every other craftstep skill reads. Sections in scope for
 this run (if that's empty, all of them): $ARGUMENTS
 
-**This skill writes exactly one file: `.claude/project.md`.** It never edits CLAUDE.md, never
-touches code or config, and never creates the folders a section names — a path is recorded
-here, not built.
+**This skill writes exactly one file: `.claude/project.md`.** It doesn't create the folders a section
+names.
 
 The file is a plain sequence of `## ` sections and nothing else. It exists to settle what the
 repo leaves ambiguous. A section that only restates what a skill would infer anyway is a second
