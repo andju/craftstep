@@ -29,7 +29,7 @@ Rules that apply to every skill:
   *before* acting on it, so the user can catch a bad guess early.
 - **Never edit `.claude/project.md` or the consuming `CLAUDE.md` mid-run.** If
   a run turns up a fact worth recording, propose the addition at the end for
-  the user to apply.
+  the user to apply. `fix` and `implement` apply it themselves at the end.
 - **Need a fact the schema doesn't cover?** Propose a schema addition — and
   update the schema in `docs/configuration.md` — rather than inventing a private key.
 
@@ -69,7 +69,7 @@ An agent can't pull shared files in, and every rule that binds its skill's
 writes binds its own, so each agent restates them:
 
 - never commit;
-- never edit `.claude/project.md` or a CLAUDE.md;
+- never edit `.claude/project.md` or a CLAUDE.md — that is the skill's to do;
 - never `git stash`, `restore`, `checkout`, `reset` or `clean` — the working
   tree may hold the user's uncommitted work;
 - the citation rule above.

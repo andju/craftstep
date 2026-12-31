@@ -116,8 +116,7 @@ you give it, along with what the run found the spec got
 wrong and, when it stops short, which items are still open and why. The next
 run reads the log first and asks nothing it records again; the spec itself
 stays as you agreed it. A finding that outlasts the spec, such as the syntax
-for running a single test, the report proposes for your `CLAUDE.md` or
-`project.md`.
+for running a single test, goes into your `CLAUDE.md` or `project.md`.
 
 **Recommended model: Opus (high–xhigh) for the session.** What it needs from a
 model: scepticism on top, diligence underneath. The step splits across two

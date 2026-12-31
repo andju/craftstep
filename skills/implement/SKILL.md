@@ -147,6 +147,10 @@ and say which:
 
 ## Step 2 — Prove it, then report
 
+First make any edit to CLAUDE.md or `.claude/project.md` that the finished items ask for: the
+subagent leaves those to you. An addition to CLAUDE.md has to pass the test under **Record what
+outlasts the spec**; name one you left out.
+
 Run the project's full gate: every command in the `commands` fact that applies to what
 changed. Then take the **Acceptance criteria** you read at Step 0 one at a time and say what
 makes each true — the behaviour you observed, or the test that covers it. A criterion you
@@ -183,6 +187,13 @@ proven even if I never answer. In the entry, tick each criterion this run proved
 one it found failing, as **Tick or untick a criterion** says. Leave every other box as it was: an
 outstanding criterion keeps what an earlier run gave it. Nothing else on its line changes.
 
+### Record what outlasts the spec
+
+Add a finding that holds beyond this spec, such as the syntax for running a single test, to
+`.claude/project.md` or CLAUDE.md. Ask me first only if it is a rule for how to work. CLAUDE.md
+costs context in every session: add a fact there only if Claude would otherwise get it wrong, can't
+quickly see it in the repo, and will need it often.
+
 ### The report
 
 Yours to write:
@@ -198,5 +209,4 @@ Yours to write:
   decision instead.
 - Anything blocked, and the decision from me that would unblock it.
 - The log: the decisions this run added, by number, the findings it added, and the State it left.
-- A finding that holds beyond this spec, such as the syntax for running a single test: the
-  wording to add to `.claude/project.md` or CLAUDE.md, for me to apply.
+- Each edit made under **Record what outlasts the spec**, quoted.

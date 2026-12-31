@@ -14,8 +14,8 @@ next open one): $ARGUMENTS
 never checked it afterwards. Step 2 checks it — yours, in this session, and never delegated.
 
 **This skill edits code, and one line of a findings document per finding: its checklist entry.**
-It never edits anything else in that document, `.claude/project.md` or CLAUDE.md, and never commits.
-If the run turns up a fact worth recording, propose it once you are done and let me apply it.
+It never edits anything else in that document, and never commits. A fact worth recording in
+`.claude/project.md` or CLAUDE.md waits for step 6.
 
 **The code cites decision records, nothing else.** In what this run writes into the repo — code
 comments, docstrings, test names and descriptions, docs — never refer to the finding, its findings
@@ -185,7 +185,8 @@ changes nothing; empty output means the tree is clean, so use `HEAD` — then
 never count as part of it.
 
 **Small — apply it yourself:** one file, a handful of lines, `TEST FIRST: none`. Follow the brief to
-the letter.
+the letter. An edit to CLAUDE.md or `.claude/project.md` is always yours, under the test in step 6
+for what CLAUDE.md is worth: keep it out of a brief you dispatch.
 
 **Anything else — dispatch one `finding-fixer` subagent**, `run_in_background: false`, with the
 brief as its prompt, plus:
@@ -230,12 +231,19 @@ and quote the failure. Undoing them is my call.
 Edit only the finding's checklist line, keeping its text and appending the outcome in the form the
 step 1 table shows; a `needs you` question fits on one line. A `together with` pair gets both lines. A `needs you` line worked again has its suffix replaced.
 
-## Step 6 — Report
+## Step 6 — Record what outlasts the finding
+
+If the run confirmed a fact about the repo worth recording, add it to `.claude/project.md` or
+CLAUDE.md. Ask me first only if it is a rule for how to work. CLAUDE.md costs context in every
+session: add a fact there only if Claude would otherwise get it wrong, can't quickly see it in the
+repo, and will need it often.
+
+## Step 7 — Report
 
 In chat, under 150 words: the finding and its outcome; for a fix, the files changed and the `VERIFY`
 outcome; for `not a defect`, the code that refuted it; for `needs you`, the question. Then what's
-next — re-run the checklist grep for the next open finding and how many remain — and any fact worth
-adding to `.claude/project.md`. Anything else noticed along the way goes here too, unfixed, for a
+next — re-run the checklist grep for the next open finding and how many remain — and any edit
+to `.claude/project.md` or CLAUDE.md, quoted. Anything else noticed along the way goes here too, unfixed, for a
 review to pick up.
 
 Then stop: one finding per run, its `together with` partner aside.
