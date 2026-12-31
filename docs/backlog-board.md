@@ -11,13 +11,19 @@ in its format, and from then on the skills
 [use its CLI](#how-the-skills-use-the-cli) for what it does better.
 
 > [!WARNING]
-> **Don't run `backlog init`.** The board doesn't need it, and it offers to
-> write Backlog.md's agent instructions into `AGENTS.md` and an existing
-> `CLAUDE.md` (with `--defaults`, without asking). They tell Claude to change
-> records only through the CLI, competing with the craftstep skills, which
-> always write some text straight into the files. If you already have them,
-> remove them: until you do, every craftstep skill that writes to the backlog
-> stops. See [The setup the skills need](#the-setup-the-skills-need).
+> **If you run `backlog init`, two things need your attention:**
+>
+> - **Add the missing statuses afterwards.** It sets up only `To Do`,
+>   `In Progress` and `Done`; the skills also need `Needs design` and `Later`.
+>   See [Set the columns](#2-set-the-columns).
+> - **Don't let it install its agent instructions.** Answer No when it asks to
+>   install them in `AGENTS.md` or `CLAUDE.md` (Yes is preselected), or pass
+>   `--no-agent-instructions`; with `--defaults` alone it installs them without
+>   asking. They tell Claude to change records only through the CLI, competing
+>   with the craftstep skills, which always write some text straight into the
+>   files. If you already have them, remove them: until you do, every craftstep
+>   skill that writes to the backlog stops. See
+>   [The setup the skills need](#the-setup-the-skills-need).
 
 ## Setting it up
 
@@ -30,8 +36,8 @@ in its format, and from then on the skills
 
 ### 2. Set the columns
 
-Backlog.md reads its settings from a `config.yml` in the backlog folder. Add
-`backlog/config.yml`:
+Backlog.md reads its settings from a `config.yml` in the backlog folder.
+These are the ones to set:
 
 ```yaml
 project_name: "<your project>"
@@ -39,6 +45,21 @@ statuses: ["Needs design", "Later", "To Do", "In Progress", "Done"]
 check_active_branches: false
 remote_operations: false
 ```
+
+The skills need the `statuses` line as it is here. The last two lines are a
+recommendation.
+
+Either add `backlog/config.yml` with these lines yourself, or let `backlog init`
+create it:
+
+```
+backlog init "<your project>" --no-agent-instructions --check-branches false
+```
+
+Then replace its `statuses` line with the one above. `init` doesn't ask for the
+statuses, and `backlog config set` can't change them, so edit the file. If you
+run `init` without `--check-branches false`, it turns both branch settings on
+unless you change them in its advanced settings.
 
 - **`statuses`** are the board's columns. The skills depend on these five
   names: don't rename them, and keep `Done` last — Backlog.md takes the last
@@ -48,12 +69,16 @@ remote_operations: false
   default — the column `/craftstep:backlog add` uses too. If an entry's
   approach still has to be designed, move it to `Needs design`; if it isn't to
   get its spec yet, to `Later`.
-- **`check_active_branches`** and **`remote_operations`** keep the board on
-  your current checkout, which is what the skills see. Left on, the board
-  shows task states from other branches and runs `git fetch`. Turning
-  `check_active_branches` on has one upside: where the skills use the CLI, a
-  new entry, document or decision record gets an ID no local branch or
-  worktree has used yet.
+- **`check_active_branches: false`** keeps the board on your current checkout,
+  which is what the skills see. Turned on, the board also shows task states
+  from other branches. That has one upside: where the skills use the CLI, a new
+  entry, document or decision record gets an ID no local branch or worktree has
+  used yet.
+- **`remote_operations`** matters only while `check_active_branches` is on. If
+  both are on, the board and new IDs also take in the branches on `origin`, and
+  Backlog.md runs `git fetch` to see them. The catch: while `origin` can't be
+  reached, the CLI refuses to create an entry, document or decision record or to
+  promote a draft, and a skill that uses the CLI stops there.
 - **Leave `auto_commit` off.** The craftstep skills never commit; where it's
   on, they edit the files rather than run a CLI that would.
 
@@ -89,7 +114,7 @@ instruction and ends the run; fix the setup, then run the skill again:
 
 | The instruction | The fix |
 |---|---|
-| Rules out editing the backlog's files directly, as the block `backlog init` writes does | Remove it. For Backlog.md's own block, that means the whole block, start and end markers included; only `backlog init` adds it back. |
+| Rules out editing the backlog's files directly, as the block `backlog init` offers to install does | Remove it. For Backlog.md's own block, that means the whole block, start and end markers included; only `backlog init` can add it back, if you let it. |
 | Says to use the `backlog` CLI, but the skill edits the files | Remove it, or set up the CLI as below. The skill says why it doesn't use the CLI. |
 
 **Then start a new Claude Code session.** The old one still holds the
